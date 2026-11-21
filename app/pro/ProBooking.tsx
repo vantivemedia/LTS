@@ -32,6 +32,10 @@ export default function ProBooking() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [details, setDetails] = useState("");
+  const [codeInput, setCodeInput] = useState("");
+  const [applied, setApplied] = useState<{ code: string; label: string; percent: number; price: number } | null>(null);
+  const [codeMsg, setCodeMsg] = useState("");
+  const [checking, setChecking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<Done | null>(null);
@@ -80,7 +84,36 @@ export default function ProBooking() {
     else if (start !== null && !options.some((o) => o.start === start)) setStart(null);
   }, [byDate, date, start, options]);
 
-  const canSubmit = !!picked && !!email && (hasPass || (athleteName && school && grade && parentName && phone));
+  async function applyCode(forProduct: ProProductId = productId) {
+    setChecking(true);
+    setCodeMsg("");
+    setApplied(null);
+    try {
+      const res = await fetch("/api/discount", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: codeInput, product: forProduct }),
+      });
+      const d = await res.json();
+      if (d.valid) setApplied({ code: d.code, label: d.label, percent: d.percent, price: d.price });
+      else setCodeMsg(d.error || "That code isn't valid");
+    } catch {
+      setCodeMsg("Couldn't check that code. Please try again.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  // Switching session type changes the price, so re-check any code that's been entered.
+  useEffect(() => {
+    if (codeInput.trim()) applyCode(productId);
+    else setApplied(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productId]);
+
+  const codePending = !hasPass && !!codeInput.trim() && !applied;
+  const shownPrice = !hasPass && applied ? applied.price : price;
+  const canSubmit = !!picked && !!email && !codePending && (hasPass || (athleteName && school && grade && parentName && phone));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -93,12 +126,14 @@ export default function ProBooking() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           date, start: picked.start, product: productId, hasPass, athleteName, school, grade, parentName, email, phone, details,
+          discountCode: hasPass ? "" : codeInput.trim(),
           sessionId: getSessionId(), attribution: getAttribution(),
         }),
       });
       const d = await res.json();
       if (!res.ok) {
         if (d.code === "NO_PASS_FOUND") { setHasPass(false); setError(d.error); return; }
+        if (d.code === "BAD_CODE") { setApplied(null); setCodeMsg(d.error); }
         if (d.code === "SLOT_TAKEN") { setStart(null); await load(); }
         throw new Error(d.error || "Booking failed");
       }
@@ -129,9 +164,13 @@ export default function ProBooking() {
           <p className="text-white/70 text-sm">1 session taken from your LTS PRO pass{done.sessionsLeft !== null ? ` (${done.sessionsLeft} left)` : ""}.</p>
         ) : (
           <div className="bg-black border border-white/10 rounded-md p-5 text-sm text-left max-w-sm mx-auto">
-            <p className="text-[10px] font-black uppercase tracking-widest text-white/60 mb-2">To confirm your time</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/60 mb-2">{done.price === 0 ? "Payment" : "To confirm your time"}</p>
             <p className="text-white/80 leading-relaxed">
-              E-transfer <strong className="text-white">${done.price}</strong> to <strong className="text-white">info@ltseliteprep.ca</strong> within 48 hours. Note: &ldquo;{done.athlete} &mdash; LTS PRO&rdquo;.
+              {done.price === 0 ? (
+                <>No payment needed. Your code covers this session.</>
+              ) : (
+                <>E-transfer <strong className="text-white">${done.price}</strong> to <strong className="text-white">info@ltseliteprep.ca</strong> within 48 hours. Note: &ldquo;{done.athlete} &mdash; LTS PRO&rdquo;.</>
+              )}
             </p>
           </div>
         )}
@@ -298,6 +337,37 @@ export default function ProBooking() {
             <textarea rows={2} placeholder="POSITION, GOALS, SKILLS TO WORK ON" value={details} onChange={(e) => setDetails(e.target.value)} className={`${INPUT} resize-none`} />
           </div>
 
+          {!hasPass && (
+            <div>
+              <label className={LABEL}>Discount code (optional)</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  autoComplete="off"
+                  placeholder="ENTER CODE"
+                  value={codeInput}
+                  onChange={(e) => { setCodeInput(e.target.value); setApplied(null); setCodeMsg(""); }}
+                  className={`${INPUT} uppercase`}
+                />
+                <button
+                  type="button"
+                  onClick={() => applyCode()}
+                  disabled={!codeInput.trim() || checking}
+                  className="shrink-0 border border-white/40 text-white font-black text-sm px-6 rounded-md hover:bg-white hover:text-black transition-colors disabled:opacity-30"
+                >
+                  {checking ? "..." : "APPLY"}
+                </button>
+              </div>
+              {applied && (
+                <p className="text-emerald-400 text-xs font-bold mt-2">
+                  {applied.label}: {applied.percent}% off applied. Your total is {applied.price === 0 ? "free" : `${applied.price}`}.
+                </p>
+              )}
+              {codeMsg && !applied && <p className="text-red-400 text-xs font-bold mt-2">{codeMsg}</p>}
+              {codePending && !codeMsg && !checking && <p className="text-white/50 text-xs mt-2">Press Apply to use this code, or clear the field.</p>}
+            </div>
+          )}
+
           {error && <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-bold p-4 rounded-sm text-center">{error}</div>}
 
           <button
@@ -305,7 +375,7 @@ export default function ProBooking() {
             disabled={!canSubmit || submitting}
             className="w-full bg-white text-black font-black py-5 rounded-md flex items-center justify-center gap-2 disabled:opacity-30 mt-2"
           >
-            {submitting ? "BOOKING..." : hasPass ? "BOOK WITH MY PASS" : `CONFIRM BOOKING — $${price}`}
+            {submitting ? "BOOKING..." : hasPass ? "BOOK WITH MY PASS" : shownPrice === 0 ? "CONFIRM BOOKING — FREE" : `CONFIRM BOOKING — ${shownPrice}`}
             {!submitting && <ArrowRight className="w-5 h-5" />}
           </button>
           <p className="text-center text-xs text-white/40 leading-relaxed">

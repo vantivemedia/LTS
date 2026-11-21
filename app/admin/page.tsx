@@ -1064,6 +1064,9 @@ function proBookingPrice(message?: string | null): number {
   const m = message || "";
   const quoted = /Session length:[^\n]*\(\$(\d+)\)/.exec(m);
   if (quoted) return Number(quoted[1]);
+  // The price actually charged, written by /api/pro-book (this is $0 for a 100%-off code)
+  const charged = /LTS PRO · (?:private|semi-private) · \d+ min · \$(\d+(?:\.\d+)?)/.exec(m);
+  if (charged) return Number(charged[1]);
   const t = /LTS PRO · (private|semi-private) · (\d+) min/.exec(m);
   if (t) return t[1] === "private" ? 85 : t[2] === "90" ? 85 : 65;
   return BOOKING_PRICES["pro"] ?? 85;

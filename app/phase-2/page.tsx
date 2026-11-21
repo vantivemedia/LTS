@@ -158,7 +158,7 @@ export default function Phase2Page() {
             Tuesdays by request.
           </p>
           <Link
-            href="/pro"
+            href="/pro#book"
             onClick={() => trackEvent("button_click", "/phase-2", "phase2_tuesday_pro")}
             className="inline-flex items-center gap-2 text-white font-black text-xs uppercase tracking-wide hover:text-white/70 transition-colors"
           >

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { escapeHtml, isValidEmail, sanitizeAttribution } from "@/lib/guidebook";
+import { discountedPrice, findDiscount, type DiscountCode } from "@/lib/discounts";
 import {
   PRO_PRODUCTS, PRO_STEP, formatTime, kindFromBooking, longDate, pacificNow, parseTimeLabel,
   slotInfo, timeLabel, toMinutes, type ProProductId, type ProTaken,
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
     let grade = String(body.grade || "").trim();
     let phone = String(body.phone || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
+    const rawCode = String(body.discountCode || "").trim();
 
     const product = PRO_PRODUCTS[productId];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isInteger(start) || !product) {
@@ -107,6 +109,31 @@ export async function POST(request: Request) {
       grade = pass.grade || "";
     }
 
+    // Discount code (single sessions only; pass holders already prepaid). Checked here, never trusted from the browser.
+    let discount: DiscountCode | null = null;
+    if (!hasPass && rawCode) {
+      const found = findDiscount(rawCode, productId);
+      if (!found.ok) {
+        return NextResponse.json({ error: found.error, code: "BAD_CODE" }, { status: 400 });
+      }
+      discount = found.discount;
+      if (discount.oncePerEmail) {
+        const { data: used } = await supabase
+          .from("bookings")
+          .select("id")
+          .eq("program", "pro")
+          .eq("email", email)
+          .ilike("message", `%Discount code: ${discount.code}%`)
+          .neq("status", "cancelled")
+          .limit(1);
+        if (used && used.length > 0) {
+          return NextResponse.json({ error: "That code has already been used with this email.", code: "BAD_CODE" }, { status: 409 });
+        }
+      }
+    }
+    const finalPrice = discount ? discountedPrice(price, discount.percent) : price;
+    const discountLine = discount ? `Discount code: ${discount.code} (${discount.percent}% off)` : "";
+
     // One booking per athlete per session
     if ((existing || []).some((b) => {
       const r = parseTimeLabel(b.preferred_time);
@@ -121,7 +148,7 @@ export async function POST(request: Request) {
     const summary = `LTS PRO · ${sessionType.toLowerCase()} · ${length} min`;
     const message = hasPass
       ? `PASS USAGE\n${summary}${details ? `\n${details}` : ""}`
-      : `${summary} · $${price}${details ? `\n${details}` : ""}`;
+      : `${summary} · $${finalPrice}${discountLine ? `\n${discountLine}` : ""}${details ? `\n${details}` : ""}`;
 
     const { error: insertError } = await supabase.from("bookings").insert({
       name: athleteName,
@@ -167,12 +194,14 @@ export async function POST(request: Request) {
         const p = escapeHtml(parentName);
         const when = `${longDate(date)} · ${formatTime(start)} – ${formatTime(end)}`;
 
-        const paymentBlock = hasPass
+        const paymentBlock = !hasPass && finalPrice === 0
+          ? `<p><strong>No payment needed.</strong> Your code ${escapeHtml(discount?.code || "")} covers this session.</p>`
+          : hasPass
           ? `<p>1 session has been taken from your LTS PRO pass${sessionsLeft !== null ? ` (${sessionsLeft} left)` : ""}.</p>`
           : `<div style="background:#000;border-radius:12px;padding:20px;margin:24px 0;">
                <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);margin:0 0 12px;">Payment Instructions</p>
                <p style="color:#fff;margin:6px 0;font-size:14px;"><strong style="color:rgba(255,255,255,0.5);">E-transfer to:</strong> info@ltseliteprep.ca</p>
-               <p style="color:#fff;margin:6px 0;font-size:14px;"><strong style="color:rgba(255,255,255,0.5);">Amount:</strong> $${price}.00</p>
+               <p style="color:#fff;margin:6px 0;font-size:14px;"><strong style="color:rgba(255,255,255,0.5);">Amount:</strong> $${finalPrice.toFixed(2)}</p>
                <p style="color:#fff;margin:6px 0;font-size:14px;"><strong style="color:rgba(255,255,255,0.5);">Notes:</strong> ${a} — LTS PRO</p>
              </div>
              <p style="color:#d93025;font-weight:700;font-size:13px;">Payment must be received within 48 hours (and before your session) to hold your time.</p>`;
@@ -190,7 +219,7 @@ export async function POST(request: Request) {
                   <p style="margin:6px 0;"><strong>When:</strong> ${when}</p>
                   <p style="margin:6px 0;"><strong>Session:</strong> ${sessionType}, ${length} minutes</p>
                   <p style="margin:6px 0;"><strong>Location:</strong> ${escapeHtml(LOCATION)}</p>
-                  ${hasPass ? "" : `<p style="margin:6px 0;"><strong>Amount due:</strong> $${price}.00</p>`}
+                  ${hasPass ? "" : `<p style="margin:6px 0;"><strong>Amount due:</strong> $${finalPrice.toFixed(2)}</p>`}
                 </div>
                 ${paymentBlock}
                 <p>Need to change your time? Reply to this email at least 24 hours before your session.</p>
@@ -207,7 +236,7 @@ export async function POST(request: Request) {
               <p><strong>${a}</strong>${grade ? ` (Grade ${escapeHtml(grade)}, ${escapeHtml(school)})` : ""}</p>
               <p><strong>When:</strong> ${when} · ${sessionType} (${length} min)${capacity > 1 ? ` · ${info.booked + 1} of ${capacity} spots filled` : ""}</p>
               <p><strong>Parent:</strong> ${p} · ${escapeHtml(email)}${phone ? ` · ${escapeHtml(phone)}` : ""}</p>
-              <p><strong>Payment:</strong> ${hasPass ? `Pass holder, ${sessionsLeft} session(s) left after this one.` : `E-transfer pending, $${price}.00`}</p>
+              <p><strong>Payment:</strong> ${hasPass ? `Pass holder, ${sessionsLeft} session(s) left after this one.` : finalPrice === 0 ? `No payment (code ${escapeHtml(discount?.code || "")}, ${discount?.label ? escapeHtml(discount.label) : "discount"})` : `E-transfer pending, $${finalPrice.toFixed(2)}`}</p>
               ${details ? `<p><strong>Notes:</strong> ${escapeHtml(details)}</p>` : ""}
               <p style="color:#666;font-size:13px;">${capacity > 1 ? `Semi-private: up to ${capacity} athletes can share this time.` : "Private session: this time is now fully booked."}</p>
             `,
@@ -218,7 +247,7 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, date, label, product: productId, sessionType, length, price, hasPass, sessionsLeft });
+    return NextResponse.json({ success: true, date, label, product: productId, sessionType, length, price: finalPrice, hasPass, sessionsLeft, discountCode: discount?.code ?? null });
   } catch (err) {
     console.error("PRO booking API error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

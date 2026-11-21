@@ -313,7 +313,7 @@ function BookPageInner() {
 
             {/* LTS PRO — book a time slot */}
             <Link
-              href="/pro"
+              href="/pro#book"
               className="w-full text-left p-6 rounded-md border bg-[#111] border-white/5 hover:border-white/20 transition-all group flex items-center justify-between"
             >
               <div>

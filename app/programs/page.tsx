@@ -87,7 +87,7 @@ const PROGRAMS = [
     price: "Private $85 · Semi-private from $65",
     color: "from-orange-500/20 to-amber-500/10",
     borderColor: "border-orange-500/20",
-    href: "/pro",
+    href: "/pro#book",
     cta: "BOOK A SESSION",
     desc: "Our premium private training experience. Each session is customized to the athlete’s position, skill level, and goals, with open time slots you can book online.",
     features: [

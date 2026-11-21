@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
       ...["/book", "/buy-pass"].map((source) => ({
         source,
         has: [{ type: "query" as const, key: "program", value: "pro" }],
-        destination: "/pro",
+        destination: "/pro#book",
         permanent: false,
       })),
     ];

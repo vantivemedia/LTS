@@ -75,7 +75,7 @@ const PROGRAMS = [
       "Private $85 · Semi-private from $65",
       "Click into open time slots online",
     ],
-    href: "/pro",
+    href: "/pro#book",
     cta: "BOOK A SESSION",
   },
   {
