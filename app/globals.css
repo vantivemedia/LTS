@@ -256,3 +256,37 @@ p, li, span, label, a {
   .animate-fade-up, .animate-fade-in, .animate-marquee, .animate-float, .animate-pulse-ring { animation: none; opacity: 1; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ── Winter camp (/winter-camp) ───────────────────────────── */
+@keyframes wc-fall {
+  0%   { transform: translate3d(0, -8vh, 0); opacity: 0; }
+  8%   { opacity: var(--o, 0.8); }
+  50%  { transform: translate3d(var(--sway, 24px), 50vh, 0); }
+  92%  { opacity: var(--o, 0.8); }
+  100% { transform: translate3d(calc(var(--sway, 24px) * -0.6), 108vh, 0); opacity: 0; }
+}
+.wc-flake {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #f5f8fb;
+  opacity: 0;
+  animation: wc-fall var(--d) linear var(--delay) infinite;
+  will-change: transform;
+}
+@keyframes wc-twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+.wc-bulb { animation: wc-twinkle 2.6s ease-in-out infinite; }
+.wc-candy {
+  height: 6px;
+  background: repeating-linear-gradient(135deg, #c0283d 0 10px, #f5f8fb 10px 20px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-flake { display: none; }
+  .wc-bulb { animation: none; }
+}
