@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowRight, Check, Clock, MapPin, Users } from "lucide-react";
 import { trackEvent, getSessionId, getAttribution } from "@/lib/analytics";
 import {
-  ALL_DAYS, CAMPS, GROUPS, PACKAGES, WINTER_CAPACITY, WINTER_LOCATION,
+  ALL_DAYS, CAMPS, GROUPS, PACKAGES, WINTER_ADDRESS, WINTER_CAPACITY, WINTER_LOCATION, WINTER_MAP_URL,
   groupForGrade, packageById, type PackageId,
 } from "@/lib/winter-camp";
 
@@ -206,7 +206,7 @@ export default function WinterCampClient() {
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] mb-3" style={{ color: GOLD }}>Your registration</p>
             <p className="font-bold text-lg">{done.pkg}</p>
             <p className="text-sm mb-3" style={{ color: MUTED }}>
-              {done.group.grades} · {done.group.time}{done.group.training ? " (training, not camp)" : ""} · {WINTER_LOCATION}
+              {done.group.grades} · {done.group.time}{done.group.training ? " (training, not camp)" : ""} · {WINTER_LOCATION}, {WINTER_ADDRESS}
             </p>
             <ul className="text-sm space-y-1">
               {done.days.map((d) => (
@@ -248,7 +248,7 @@ export default function WinterCampClient() {
 
           <div className="flex flex-wrap gap-x-7 gap-y-3 text-sm font-bold mb-10">
             <span className="flex items-center gap-2"><Clock className="w-4 h-4" style={{ color: GOLD }} /> Dec 21–23 &amp; Dec 27–29</span>
-            <span className="flex items-center gap-2"><MapPin className="w-4 h-4" style={{ color: GOLD }} /> {WINTER_LOCATION}</span>
+            <span className="flex items-center gap-2"><MapPin className="w-4 h-4" style={{ color: GOLD }} /> {WINTER_LOCATION} · {WINTER_ADDRESS}</span>
             <span className="flex items-center gap-2"><Users className="w-4 h-4" style={{ color: GOLD }} /> Grades 4–12</span>
           </div>
 
@@ -364,7 +364,7 @@ export default function WinterCampClient() {
               </div>
             ))}
           </div>
-          <p className="mt-5 flex items-center gap-2 font-bold"><MapPin className="w-4 h-4" style={{ color: GOLD }} /> {WINTER_LOCATION}</p>
+          <p className="mt-5 flex flex-wrap items-center gap-x-2 font-bold"><MapPin className="w-4 h-4" style={{ color: GOLD }} /> {WINTER_LOCATION}, {WINTER_ADDRESS} <a href={WINTER_MAP_URL} target="_blank" rel="noopener noreferrer" className="text-sm underline underline-offset-4 ml-1" style={{ color: GOLD }}>Open in Maps</a></p>
         </div>
       </section>
 

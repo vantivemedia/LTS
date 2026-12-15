@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { escapeHtml, isValidEmail, sanitizeAttribution } from "@/lib/guidebook";
 import {
-  ALL_DAYS, CAMPS, GROUPS, WINTER_CAMP_ID, WINTER_CAMP_NAME, WINTER_CAPACITY, WINTER_LOCATION,
+  ALL_DAYS, CAMPS, GROUPS, WINTER_CAMP_ID, WINTER_CAMP_NAME, WINTER_ADDRESS, WINTER_CAPACITY, WINTER_LOCATION,
   dayById, daysFromLabels, groupForGrade, labelsFromDays, packageById,
 } from "@/lib/winter-camp";
 
@@ -185,7 +185,7 @@ export async function POST(request: Request) {
                 <div style="background:#0a1626;padding:28px 32px;border-radius:16px 16px 0 0;">
                   <p style="color:#f0c66a;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin:0 0 8px;">The Next Rep</p>
                   <h1 style="color:#fff;font-size:28px;font-weight:900;margin:0;text-transform:uppercase;letter-spacing:-0.02em;">Winter Performance Camps</h1>
-                  <p style="color:rgba(255,255,255,0.6);font-size:12px;margin:6px 0 0;">${escapeHtml(WINTER_LOCATION)}</p>
+                  <p style="color:rgba(255,255,255,0.6);font-size:12px;margin:6px 0 0;">${escapeHtml(WINTER_LOCATION)} · ${escapeHtml(WINTER_ADDRESS)}</p>
                 </div>
 
                 <div style="background:#f9f9f9;padding:28px 32px;">
@@ -198,7 +198,7 @@ export async function POST(request: Request) {
                       <tr><td style="padding:6px 0;color:#666;">Athlete</td><td style="padding:6px 0;font-weight:700;">${a} (Grade ${grade})</td></tr>
                       <tr><td style="padding:6px 0;color:#666;">Option</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(pkg.name)}</td></tr>
                       <tr><td style="padding:6px 0;color:#666;">Group</td><td style="padding:6px 0;font-weight:700;">${group.grades} · ${group.time} (${sessionKind})</td></tr>
-                      <tr><td style="padding:6px 0;color:#666;">Location</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(WINTER_LOCATION)}</td></tr>
+                      <tr><td style="padding:6px 0;color:#666;">Location</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(WINTER_LOCATION)}, ${escapeHtml(WINTER_ADDRESS)}</td></tr>
                       <tr><td style="padding:6px 0;color:#666;">Amount Due</td><td style="padding:6px 0;font-size:20px;font-weight:900;">$${pkg.price}.00</td></tr>
                     </table>
                     <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#999;margin:18px 0 6px;">Your days</p>

@@ -5,6 +5,8 @@ export const WINTER_CAMP_ID = "winter-performance-camp-2026";
 export const WINTER_CAMP_NAME = "The Next Rep: Winter Performance Camps (Dec 21–29)";
 export const WINTER_CAPACITY = 16; // athletes per age group, per day
 export const WINTER_LOCATION = "The Hoop Vancouver";
+export const WINTER_ADDRESS = "11111 Twigg Pl, Richmond, BC";
+export const WINTER_MAP_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("11111 Twigg Pl, Richmond, BC");
 
 export type CampId = "christmas" | "newyear";
 
