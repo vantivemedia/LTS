@@ -31,7 +31,7 @@ const PROOF = [
 const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: "How does payment work?", a: <>Reserve your spot online, then send an e-transfer to <strong>info@ltseliteprep.ca</strong> within 48 hours to confirm it. There is nothing to pay on this page and no card is needed.</> },
   { q: "Which group is my athlete in?", a: <>Groups are set by grade. Grades 4–7 train 9:00–11:00 AM and Grades 8–10 train 11:30 AM–1:30 PM. Pick the grade in the form and it shows the time.</> },
-  { q: "What is included?", a: <>Every registration includes both: 45 minutes of basketball skill development with Coach Paolo Labrador and 45 minutes of age-specific strength and conditioning with Devin Thandi, plus dynamic warm-ups, competitive drills and athlete development education.</> },
+  { q: "What is included?", a: <>Every registration includes both: 50 minutes of basketball skill development with Coach Paolo Labrador and 50 minutes of age-specific strength and conditioning with Devin Thandi, plus dynamic warm-ups, competitive drills and athlete development education.</> },
   { q: "How big are the groups?", a: <>Registration is limited to {WINTER_CAPACITY} athletes per age group, per day, so athletes get small-group instruction and individualized feedback.</> },
   { q: "Where is it?", a: <>{WINTER_LOCATION}, {WINTER_ADDRESS}. <a href={WINTER_MAP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Open in Maps</a></> },
   { q: "My athlete is in Grade 11 or 12.", a: <>Training is available for Grades 11 and 12, separate from the camp, daily {TRAINING_11_12.time}. Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a> with any questions.</> },
@@ -269,16 +269,16 @@ export default function WinterCampClient() {
             This winter break, we&rsquo;re introducing an enhanced training experience that combines high-level basketball skill development with specialized strength and conditioning.
           </p>
 
-          {/* A camp day as a proportional bar: 45 + 45 */}
+          {/* A camp day as a proportional bar: 50 + 50 */}
           <div className="grid md:grid-cols-2">
             <div className="p-7 sm:p-10" style={{ background: RED }}>
-              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>45</p>
+              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.85 }}>Minutes</p>
               <h3 className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Basketball skill development</h3>
               <p style={{ opacity: 0.92 }}>Led by Coach Paolo Labrador.</p>
             </div>
             <div className="p-7 sm:p-10" style={{ background: PAPER, color: INK }}>
-              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>45</p>
+              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.6 }}>Minutes</p>
               <h3 className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Strength &amp; conditioning</h3>
               <p style={{ opacity: 0.8 }}>Age-specific, led by Devin Thandi.</p>
@@ -482,6 +482,12 @@ export default function WinterCampClient() {
             </fieldset>
 
             {/* 3 days */}
+            {!packageId && (
+              <div>
+                <p className="text-[11px] mb-3" style={{ ...M, color: "rgba(21,18,15,0.6)" }}>3 / Your days</p>
+                <p className="text-sm" style={{ opacity: 0.7 }}>Choose an option above and your days show up here.</p>
+              </div>
+            )}
             {packageId && (
               <fieldset>
                 <legend className="text-[11px] mb-3" style={{ ...M, color: "rgba(21,18,15,0.6)" }}>
