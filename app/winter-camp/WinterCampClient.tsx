@@ -17,10 +17,26 @@ const RED = "#c7301f";
 const GREEN = "#123f31";
 const ICE = "#bcd3d8";
 
-const D = { fontFamily: "var(--wc-display), Impact, sans-serif", textTransform: "uppercase" } as const;
+const D = { fontFamily: "var(--wc-display), Impact, sans-serif", fontStretch: "62%", textTransform: "uppercase" } as const;
 const M = { fontFamily: "var(--wc-mono), ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.14em" } as const;
 
 const GRADES = [4, 5, 6, 7, 8, 9, 10];
+
+// Real athlete feedback and numbers already used on the LTS homepage.
+const PROOF = [
+  { quote: "Coach Paolo showed care for every little detail and made sure to keep me right during my off season before college basketball.", author: "Justin Pamintuan", role: "Byrne Creek / Capilano University" },
+  { quote: "Very high level skills training. \u2026 Conditioning at LTS has also been a key part of growth.", author: "Vincent Velasquez", role: "Vancouver College / University of the Fraser Valley" },
+];
+
+const FAQ: { q: string; a: React.ReactNode }[] = [
+  { q: "How does payment work?", a: <>Reserve your spot online, then send an e-transfer to <strong>info@ltseliteprep.ca</strong> within 48 hours to confirm it. There is nothing to pay on this page and no card is needed.</> },
+  { q: "Which group is my athlete in?", a: <>Groups are set by grade. Grades 4–7 train 9:00–11:00 AM and Grades 8–10 train 11:30 AM–1:30 PM. Pick the grade in the form and it shows the time.</> },
+  { q: "What is included?", a: <>Every registration includes both: 45 minutes of basketball skill development with Coach Paolo Labrador and 45 minutes of age-specific strength and conditioning with Devin Thandi, plus dynamic warm-ups, competitive drills and athlete development education.</> },
+  { q: "How big are the groups?", a: <>Registration is limited to {WINTER_CAPACITY} athletes per age group, per day, so athletes get small-group instruction and individualized feedback.</> },
+  { q: "Where is it?", a: <>{WINTER_LOCATION}, {WINTER_ADDRESS}. <a href={WINTER_MAP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Open in Maps</a></> },
+  { q: "My athlete is in Grade 11 or 12.", a: <>Training is available for Grades 11 and 12, separate from the camp, daily {TRAINING_11_12.time}. Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a> with any questions.</> },
+  { q: "Need to change something?", a: <>Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a> or see our <Link href="/policies" className="font-semibold underline underline-offset-4">policies</Link>.</> },
+];
 
 const FIELD =
   "w-full bg-transparent border-0 border-b-2 rounded-none px-0 py-2.5 text-lg font-medium outline-none transition-colors placeholder:opacity-40";
@@ -55,6 +71,7 @@ export default function WinterCampClient() {
   const [showBar, setShowBar] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLElement>(null);
+  const startedRef = useRef(false);
 
   async function loadCounts() {
     try {
@@ -133,6 +150,18 @@ export default function WinterCampClient() {
 
   const track = (label: string) => trackEvent("button_click", "/winter-camp", label);
 
+  // Pricing-ticket and option buttons: preselect the package, then jump to the form.
+  function choosePackage(id: PackageId, scroll = false) {
+    setPackageId(id);
+    setError("");
+    track("winter_camp_pick_" + id);
+    if (scroll) document.getElementById("register")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // Only real scarcity: fewest spots left on any day for a group, shown once it is low.
+  const minLeft = (gid: number): number | null =>
+    counts ? Math.min(...ALL_DAYS.map((d) => Math.max(0, WINTER_CAPACITY - (counts[String(gid)]?.[d.id] ?? 0)))) : null;
+
   const root = { fontFamily: "var(--wc-body), system-ui, sans-serif", color: INK } as const;
 
   // ── Confirmation ──────────────────────────────────────────
@@ -171,90 +200,73 @@ export default function WinterCampClient() {
   }
 
   // ── Page ──────────────────────────────────────────────────
-  const strip = ["Session 1 · Dec 21 / 22 / 23", "Session 2 · Dec 27 / 28 / 29", "Grades 4–10", "16 athletes per group, per day"];
 
   return (
     <main className="overflow-x-clip" style={root}>
-      {/* Hero */}
-      <section ref={heroRef} className="wc-paper relative pt-28 sm:pt-36 pb-16 sm:pb-24">
+      {/* Hero: what / who / when / where / price / action, all on the first phone screen */}
+      <section ref={heroRef} className="wc-paper relative pt-24 sm:pt-32 lg:pt-28 pb-14 sm:pb-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <p className="wc-rise text-[11px] sm:text-xs flex flex-wrap gap-x-6 gap-y-1 mb-6 sm:mb-8" style={{ ...M, "--i": "0s" } as React.CSSProperties}>
+          <p className="wc-rise text-[11px] sm:text-xs flex flex-wrap gap-x-6 gap-y-1 mb-4 sm:mb-6" style={{ ...M, "--i": "0s" } as React.CSSProperties}>
             <span>The Next Rep</span>
             <span style={{ color: RED }}>Winter Break 2026</span>
-            <span className="hidden sm:inline" style={{ opacity: 0.6 }}>{WINTER_LOCATION}</span>
           </p>
 
           <div className="relative grid lg:grid-cols-12 items-start">
-            <h1 className="relative z-10 lg:col-span-9 leading-[0.8] text-[clamp(3.6rem,13.2vw,12.5rem)]" style={{ ...D, fontWeight: 900, letterSpacing: "-0.01em" }}>
+            <h1 className="relative z-10 lg:col-span-9 leading-[0.8] text-[clamp(3.4rem,13vw,12.5rem)] lg:text-[clamp(5rem,9vw,8rem)]" style={{ ...D, fontWeight: 900, letterSpacing: "-0.01em" }}>
               <span className="wc-rise block" style={{ "--i": "0.05s" } as React.CSSProperties}>Winter</span>
               <span className="wc-rise block" style={{ "--i": "0.18s", color: RED } as React.CSSProperties}>Performance</span>
               <span className="wc-rise block" style={{ "--i": "0.31s" } as React.CSSProperties}>Camps</span>
             </h1>
 
-            <div className="wc-rise relative lg:absolute lg:right-0 lg:top-2 lg:w-[38%] mt-10 lg:mt-0 max-w-sm lg:max-w-none" style={{ "--i": "0.4s" } as React.CSSProperties}>
+            <div className="wc-rise relative z-10 mt-6 sm:mt-10 lg:mt-7 lg:col-span-6" style={{ "--i": "0.4s" } as React.CSSProperties}>
+              <p className="text-xl sm:text-3xl font-semibold leading-tight mb-4">
+                Basketball skills <span style={{ color: RED }}>+</span> strength training for Grades 4–10, over winter break.
+              </p>
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] sm:text-base font-semibold mb-6">
+                <li>Dec 21–23 &amp; Dec 28–30</li>
+                <li>Grades 4–10</li>
+                <li>{WINTER_LOCATION}</li>
+              </ul>
+              <a
+                href="#register"
+                onClick={() => track("winter_camp_cta_top")}
+                className="group flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-3 px-9 py-4 text-white font-bold text-lg tracking-wide transition-transform hover:-translate-y-0.5"
+                style={{ background: RED }}
+              >
+                Reserve my spot <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </a>
+              <p className="mt-3 text-sm sm:text-[15px]" style={{ color: "rgba(21,18,15,0.8)" }}>
+                From <strong>$99</strong> a day. No payment today: pay by e-transfer within 48 hours.
+              </p>
+              <p className="mt-5 pt-4 border-t text-[11px]" style={{ ...M, borderColor: "rgba(21,18,15,0.25)" }}>
+                200+ athletes trained · 4.9 rating · 5+ years
+              </p>
+            </div>
+
+            <div className="wc-rise relative mt-10 lg:mt-0 lg:absolute lg:right-0 lg:top-2 lg:w-[30%] max-w-sm lg:max-w-none" style={{ "--i": "0.45s" } as React.CSSProperties}>
               <div className="relative aspect-[4/5] overflow-hidden" style={{ background: ICE }}>
                 <Image
-                  src="/images/phase-2-training.jpg"
-                  alt="Athletes lined up on the court at The Hoop, listening to their coach"
+                  src="/images/winter-camp-hero.jpg"
+                  alt="A young athlete in a white shirt squares up with the ball during training at The Hoop"
                   fill
                   priority
-                  sizes="(max-width: 1024px) 80vw, 480px"
+                  sizes="(max-width: 1024px) 80vw, 400px"
                   className="object-cover"
-                  style={{ objectPosition: "50% 72%", filter: "grayscale(1) contrast(1.15)", mixBlendMode: "multiply" }}
+                  style={{ objectPosition: "50% 50%", filter: "grayscale(1) contrast(1.15)", mixBlendMode: "multiply" }}
                 />
-              </div>
-              <div className="absolute -bottom-5 -left-3 sm:-left-6 px-4 py-3 text-white rotate-[-4deg]" style={{ background: RED }}>
-                <p className="text-[10px]" style={{ ...M, opacity: 0.85 }}>Two sessions</p>
-                <p className="text-3xl sm:text-4xl leading-none" style={{ ...D, fontWeight: 800 }}>Dec 21–23<br />Dec 27–29</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 mt-12 sm:mt-16 lg:mt-14 grid lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 wc-rise" style={{ "--i": "0.5s" } as React.CSSProperties}>
-              <p className="text-2xl sm:text-3xl leading-tight font-semibold mb-4">Develop the skill. Build the athlete.</p>
-              <p className="text-lg leading-relaxed max-w-xl mb-8" style={{ color: "rgba(21,18,15,0.78)" }}>
-                This winter break, we&rsquo;re introducing an enhanced training experience that combines high-level basketball skill development with specialized strength and conditioning.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-                <a
-                  href="#register"
-                  onClick={() => track("winter_camp_cta_top")}
-                  className="group inline-flex items-center gap-3 px-8 py-4 text-white font-bold tracking-wide transition-transform hover:-translate-y-0.5"
-                  style={{ background: RED }}
-                >
-                  Register now <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </a>
-                <a href="#dates" className="font-semibold underline underline-offset-[6px] decoration-2">Dates &amp; pricing</a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Marquee */}
-      <div className="overflow-hidden py-3" style={{ background: INK, color: PAPER }} aria-hidden="true">
-        <div className="wc-marquee-track">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex shrink-0 items-center">
-              {[...strip, ...strip].map((t, i) => (
-                <span key={`${k}-${i}`} className="flex items-center text-2xl sm:text-3xl whitespace-nowrap" style={{ ...D, fontWeight: 700 }}>
-                  <span className="px-6 sm:px-8">{t}</span>
-                  <span style={{ color: RED }}>/</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* What to expect */}
       <section className="py-20 sm:py-28" style={{ background: GREEN, color: PAPER }}>
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <p className="text-xs mb-5" style={{ ...M, color: "#f3c1b6" }}>What to expect</p>
-          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-4" style={{ ...D, fontWeight: 900 }}>Every two-hour<br />camp day</h2>
-          <p className="text-lg max-w-2xl mb-12" style={{ opacity: 0.85 }}>
-            Athletes rotate between basketball and athletic performance stations, maximizing their development throughout each day.
+          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-4" style={{ ...D, fontWeight: 900 }}><span className="whitespace-nowrap">Every two-hour</span><br />camp day</h2>
+          <p className="text-xl max-w-2xl mb-12 font-semibold">
+            This winter break, we&rsquo;re introducing an enhanced training experience that combines high-level basketball skill development with specialized strength and conditioning.
           </p>
 
           {/* A camp day as a proportional bar: 45 + 45 */}
@@ -269,15 +281,9 @@ export default function WinterCampClient() {
               <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>45</p>
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.6 }}>Minutes</p>
               <h3 className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Strength &amp; conditioning</h3>
-              <p style={{ opacity: 0.8 }}>Age-specific, led by a dedicated performance coach.</p>
+              <p style={{ opacity: 0.8 }}>Age-specific, led by Devin Thandi.</p>
             </div>
           </div>
-
-          <ul className="mt-10 grid md:grid-cols-2 gap-x-12 text-lg">
-            {["Dynamic warm-ups, competitive drills and athlete development education.", "Small-group instruction and individualized feedback."].map((t) => (
-              <li key={t} className="py-4 border-t" style={{ borderColor: "rgba(239,232,218,0.3)" }}>{t}</li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -318,11 +324,17 @@ export default function WinterCampClient() {
             <div className="lg:col-span-8">
               {GROUPS.map((g) => (
                 <div key={g.id} className="py-5 sm:py-6 border-t-2" style={{ borderColor: INK }}>
-                  <div className="flex items-baseline gap-3">
-                    <p className="text-4xl sm:text-6xl leading-none" style={{ ...D, fontWeight: 800 }}>{g.grades}</p>
-                    <span className="wc-leader" aria-hidden="true" />
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-3">
+                    <p className="text-5xl sm:text-6xl leading-none whitespace-nowrap" style={{ ...D, fontWeight: 800 }}>{g.grades}</p>
+                    <span className="wc-leader hidden sm:block" aria-hidden="true" />
                     <p className="text-xl sm:text-3xl font-semibold whitespace-nowrap">{g.time}</p>
                   </div>
+                  {(() => {
+                    const ml = minLeft(g.id);
+                    return ml !== null && ml <= 6 ? (
+                      <p className="text-[11px] mt-2" style={{ ...M, color: RED }}>{ml === 0 ? "Full on some days" : `Only ${ml} spot${ml === 1 ? "" : "s"} left on some days`}</p>
+                    ) : null;
+                  })()}
                 </div>
               ))}
               <div className="border-t-2 pt-5 sm:pt-6" style={{ borderColor: INK }}>
@@ -338,13 +350,61 @@ export default function WinterCampClient() {
       </section>
 
 
+      {/* Pricing */}
+      <section id="pricing" className="wc-paper-dark py-20 sm:py-28">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <p className="text-xs mb-5" style={{ ...M, color: RED }}>Registration &amp; pricing</p>
+          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-14" style={{ ...D, fontWeight: 900 }}>Pick your<br />days</h2>
+
+          <div className="grid md:grid-cols-3 gap-6 md:gap-5 items-start">
+            {PACKAGES.map((p, i) => {
+              const theme = p.best ? { bg: GREEN, fg: PAPER, btnBg: RED, btnFg: "#fff" } : i === 1 ? { bg: RED, fg: "#fff", btnBg: PAPER, btnFg: INK } : { bg: INK, fg: PAPER, btnBg: PAPER, btnFg: INK };
+              const perDay = Math.round(p.price / p.count);
+              const savings = p.count * 99 - p.price;
+              return (
+                <div key={p.id} className={`relative ${p.best ? "md:-translate-y-6" : ""}`}>
+                  <div className="wc-ticket" style={{ background: theme.bg, color: theme.fg }}>
+                    <div className="p-6 sm:p-8 pb-5 sm:pb-6">
+                      <p className="text-[11px] mb-4 sm:mb-5" style={{ ...M, opacity: 0.75 }}>{p.days}</p>
+                      <h3 className="text-3xl sm:text-4xl leading-[0.95] mb-4 sm:mb-6 md:min-h-[2.9em]" style={{ ...D, fontWeight: 800 }}>{p.name}</h3>
+                      <p className="leading-[0.8] text-[5rem] sm:text-[7rem]" style={{ ...D, fontWeight: 900 }}><span className="text-3xl sm:text-4xl align-top mr-1">$</span>{p.price}</p>
+                      <p className="mt-3 text-sm font-semibold" style={{ opacity: 0.9 }}>{p.count > 1 ? `$${perDay} a day` : "Pick any one day"}</p>
+                    </div>
+                    <div className="wc-perf mx-0" />
+                    <div className="p-6 sm:p-8 pt-5">
+                      <p className="text-sm leading-relaxed mb-4 sm:mb-5 md:min-h-[2.8rem]" style={{ opacity: 0.92 }}>
+                        {p.count > 1 ? `Save $${savings} compared to ${p.count} single days. ` : ""}
+                        {p.id === "three-day" ? "Session 1 or Session 2." : p.best ? "Every day of both sessions." : ""}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => choosePackage(p.id, true)}
+                        className="w-full py-3.5 font-bold tracking-wide transition-transform hover:-translate-y-0.5"
+                        style={{ background: theme.btnBg, color: theme.btnFg }}
+                      >
+                        Reserve {p.name}
+                      </button>
+                    </div>
+                  </div>
+                  {p.best && (
+                    <div className="absolute -top-5 -right-3 rotate-[8deg] px-4 py-2 text-white" style={{ background: RED }}>
+                      <p className="text-2xl leading-none" style={{ ...D, fontWeight: 900 }}>Best value</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Grades 11 & 12: training only, not part of the camp */}
-      <section id="training" className="py-20 sm:py-28 scroll-mt-20" style={{ background: ICE }}>
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+      <section id="training" className="py-12 sm:py-28 scroll-mt-20" style={{ background: ICE }}>
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
-            <p className="text-xs mb-5" style={{ ...M, color: RED }}>Separate from the camp</p>
-            <h2 className="leading-[0.85] text-[clamp(3rem,9vw,7.5rem)] mb-6 whitespace-nowrap" style={{ ...D, fontWeight: 900 }}>{TRAINING_11_12.grades}</h2>
-            <p className="text-2xl sm:text-3xl font-semibold leading-tight max-w-xl">
+            <p className="text-xs mb-3 sm:mb-5" style={{ ...M, color: RED }}>Separate from the camp</p>
+            <h2 className="leading-[0.85] text-[clamp(3rem,9vw,7.5rem)] mb-4 sm:mb-6 whitespace-nowrap" style={{ ...D, fontWeight: 900 }}>{TRAINING_11_12.grades}</h2>
+            <p className="text-xl sm:text-3xl font-semibold leading-tight max-w-xl">
               Training is available for Grades 11 and 12. It is not part of the camp.
             </p>
           </div>
@@ -358,53 +418,28 @@ export default function WinterCampClient() {
         </div>
       </section>
 
-      {/* Pricing */}
-      <section className="wc-paper-dark py-20 sm:py-28">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <p className="text-xs mb-5" style={{ ...M, color: RED }}>Registration &amp; pricing</p>
-          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-14" style={{ ...D, fontWeight: 900 }}>Pick your<br />days</h2>
-
-          <div className="grid md:grid-cols-3 gap-6 md:gap-5 items-start">
-            {PACKAGES.map((p, i) => {
-              const theme = p.best ? { bg: GREEN, fg: PAPER } : i === 1 ? { bg: RED, fg: "#fff" } : { bg: INK, fg: PAPER };
-              return (
-                <div key={p.id} className={`relative ${p.best ? "md:-translate-y-6" : ""}`}>
-                  <div className="wc-ticket" style={{ background: theme.bg, color: theme.fg }}>
-                    <div className="p-7 sm:p-8 pb-6">
-                      <p className="text-[11px] mb-5" style={{ ...M, opacity: 0.75 }}>{p.days}</p>
-                      <h3 className="text-3xl sm:text-4xl leading-[0.95] mb-6 min-h-[2.9em]" style={{ ...D, fontWeight: 800 }}>{p.name}</h3>
-                      <p className="leading-[0.8] text-[7rem]" style={{ ...D, fontWeight: 900 }}><span className="text-4xl align-top mr-1">$</span>{p.price}</p>
-                    </div>
-                    <div className="wc-perf mx-0" />
-                    <p className="p-7 sm:p-8 pt-5 text-sm leading-relaxed min-h-[5.5rem]" style={{ opacity: 0.92 }}>
-                      {p.best ? "Save $145 compared to single-day registration." : p.blurb}
-                    </p>
-                  </div>
-                  {p.best && (
-                    <div className="absolute -top-5 -right-3 rotate-[8deg] px-4 py-2 text-white" style={{ background: RED }}>
-                      <p className="text-2xl leading-none" style={{ ...D, fontWeight: 900 }}>Best value</p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-14 grid md:grid-cols-2 gap-x-12 text-[15px]">
-            <p className="py-4 border-t-2" style={{ borderColor: INK }}>Both basketball training and strength and conditioning are included in every registration.</p>
-            <p className="py-4 border-t-2" style={{ borderColor: INK }}>To maintain the quality of instruction, registration will initially be limited to {WINTER_CAPACITY} athletes per age group, per day.</p>
-          </div>
-        </div>
-      </section>
-
       {/* Registration */}
       <section id="register" ref={formRef} className="py-20 sm:py-28 scroll-mt-16" style={{ background: INK, color: PAPER }}>
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
           <p className="text-xs mb-5" style={{ ...M, color: "#f3c1b6" }}>Register</p>
           <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-4" style={{ ...D, fontWeight: 900 }}>Save your spot</h2>
-          <p className="text-lg mb-12" style={{ opacity: 0.8 }}>Fill this in and we&rsquo;ll hold your spot right away. Payment is by e-transfer within 48 hours.</p>
+          <p className="text-lg mb-10" style={{ opacity: 0.85 }}>Takes about a minute. <strong>No payment today.</strong> We hold your spot, then you pay by e-transfer within 48 hours.</p>
 
-          <form onSubmit={handleSubmit} className="wc-paper p-6 sm:p-10 space-y-10" style={{ color: INK }}>
+          <div className="grid md:grid-cols-2 gap-6 mb-10">
+            {PROOF.map((q, i) => (
+              <figure key={q.author} className={`border-l-2 pl-5 ${i > 0 ? "hidden md:block" : ""}`} style={{ borderColor: RED }}>
+                <blockquote className="text-lg leading-snug">&ldquo;{q.quote}&rdquo;</blockquote>
+                <figcaption className="mt-3 text-[11px]" style={{ ...M, opacity: 0.7 }}>{q.author} · {q.role}</figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            onFocus={() => { if (!startedRef.current) { startedRef.current = true; track("winter_camp_form_start"); } }}
+            className="wc-paper p-6 sm:p-10 space-y-10"
+            style={{ color: INK }}
+          >
             {/* 1 grade */}
             <div>
               <Label htmlFor="wc-grade">1 / Athlete&rsquo;s grade</Label>
@@ -433,7 +468,7 @@ export default function WinterCampClient() {
                       key={p.id}
                       type="button"
                       aria-pressed={on}
-                      onClick={() => { setPackageId(p.id); setError(""); }}
+                      onClick={() => choosePackage(p.id)}
                       className="text-left px-4 py-4 transition-colors border-2"
                       style={{ background: on ? INK : "transparent", color: on ? PAPER : INK, borderColor: INK }}
                     >
@@ -535,21 +570,21 @@ export default function WinterCampClient() {
                   <input id="wc-athlete" required type="text" autoComplete="off" placeholder="Jordan Smith" value={athleteName} onChange={(e) => setAthleteName(e.target.value)} className={FIELD} style={fieldStyle} />
                 </div>
                 <div>
-                  <Label htmlFor="wc-school">School</Label>
-                  <input id="wc-school" required type="text" autoComplete="off" placeholder="Richmond Secondary" value={school} onChange={(e) => setSchool(e.target.value)} className={FIELD} style={fieldStyle} />
-                </div>
-                <div>
                   <Label htmlFor="wc-parent">Parent name</Label>
                   <input id="wc-parent" required type="text" autoComplete="name" placeholder="Michael Smith" value={parentName} onChange={(e) => setParentName(e.target.value)} className={FIELD} style={fieldStyle} />
                 </div>
                 <div>
+                  <Label htmlFor="wc-email">Parent email (your confirmation goes here)</Label>
+                  <input id="wc-email" required type="email" inputMode="email" autoComplete="email" placeholder="parent@example.com" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} className={FIELD} style={fieldStyle} />
+                </div>
+                <div>
                   <Label htmlFor="wc-phone">Parent phone</Label>
-                  <input id="wc-phone" required type="tel" autoComplete="tel" placeholder="604-000-0000" value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} className={FIELD} style={fieldStyle} />
+                  <input id="wc-phone" required type="tel" inputMode="tel" autoComplete="tel" placeholder="604-000-0000" value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} className={FIELD} style={fieldStyle} />
                 </div>
               </div>
               <div>
-                <Label htmlFor="wc-email">Parent email</Label>
-                <input id="wc-email" required type="email" autoComplete="email" placeholder="parent@example.com" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} className={FIELD} style={fieldStyle} />
+                <Label htmlFor="wc-school">School (optional)</Label>
+                <input id="wc-school" type="text" autoComplete="off" placeholder="Richmond Secondary" value={school} onChange={(e) => setSchool(e.target.value)} className={FIELD} style={fieldStyle} />
               </div>
               {/* honeypot */}
               <div className="absolute -left-[9999px]" aria-hidden="true">
@@ -566,7 +601,7 @@ export default function WinterCampClient() {
                 className="w-full inline-flex items-center justify-center gap-3 font-bold tracking-wide py-5 text-white transition-transform hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                 style={{ background: RED }}
               >
-                {loading ? "Registering..." : pkg ? `Register for ${pkg.name} — $${pkg.price}` : "Register"}
+                {loading ? "Reserving your spot..." : pkg ? `Reserve my spot — $${pkg.price}` : "Reserve my spot"}
                 {!loading && <ArrowRight className="w-5 h-5" />}
               </button>
               {!canSubmit && !loading && (
@@ -574,11 +609,33 @@ export default function WinterCampClient() {
                   {!group ? "Choose a grade first." : !pkg ? "Choose an option." : !daysReady ? "Choose your day or session." : ""}
                 </p>
               )}
-              <p className="text-xs mt-3 text-center leading-relaxed" style={{ opacity: 0.65 }}>
-                Payment by e-transfer within 48 hours holds your spot. See our <Link href="/policies" className="underline">policies</Link>.
+              <p className="text-sm mt-4 text-center leading-relaxed font-semibold">
+                No payment today. Pay by e-transfer within 48 hours to confirm.
+              </p>
+              <p className="text-xs mt-2 text-center leading-relaxed" style={{ opacity: 0.65 }}>
+                We only use your details to run the camp. See our <Link href="/policies" className="underline">policies</Link>.
               </p>
             </div>
           </form>
+        </div>
+      </section>
+
+      {/* FAQ: facts only */}
+      <section className="wc-paper py-16 sm:py-24">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8">
+          <p className="text-xs mb-4" style={{ ...M, color: RED }}>Good to know</p>
+          <h2 className="leading-[0.85] text-[clamp(3rem,9vw,6.5rem)] mb-10" style={{ ...D, fontWeight: 900 }}>Quick answers</h2>
+          <div className="border-b-2" style={{ borderColor: INK }}>
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="group border-t-2" style={{ borderColor: INK }}>
+                <summary className="cursor-pointer list-none flex items-center justify-between gap-4 py-5 min-h-[56px] text-xl sm:text-2xl font-semibold">
+                  <span>{q}</span>
+                  <span aria-hidden="true" className="text-3xl leading-none transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <div className="pb-6 text-[17px] leading-relaxed max-w-2xl" style={{ color: "rgba(21,18,15,0.85)" }}>{a}</div>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -605,7 +662,7 @@ export default function WinterCampClient() {
         style={{ background: INK, borderTop: "1px solid rgba(239,232,218,0.2)" }}
       >
         <a href="#register" onClick={() => track("winter_camp_cta_bar")} className="flex items-center justify-center gap-2 w-full font-bold py-3.5 text-white" style={{ background: RED }}>
-          Register now <ArrowRight className="w-5 h-5" />
+          Reserve my spot <ArrowRight className="w-5 h-5" />
         </a>
       </div>
     </main>

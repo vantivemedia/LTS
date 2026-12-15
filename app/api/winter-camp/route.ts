@@ -67,9 +67,9 @@ export async function POST(request: Request) {
     const pkg = packageById(String(body.packageId || ""));
     const requested: string[] = Array.isArray(body.days) ? body.days.map((d: unknown) => String(d)) : [];
 
-    if (!athleteName || !parentName || !parentEmail || !parentPhone || !school || !grade) {
+    if (!athleteName || !parentName || !parentEmail || !parentPhone || !grade) {
       return NextResponse.json(
-        { error: "Athlete name, grade, school, parent name, parent phone, and parent email are required" },
+        { error: "Athlete name, grade, parent name, parent phone, and parent email are required" },
         { status: 400 }
       );
     }
@@ -232,7 +232,7 @@ export async function POST(request: Request) {
               <table style="border-collapse:collapse;font-size:14px;">
                 <tr><td style="padding:6px 16px 6px 0;color:#666;">Athlete</td><td style="padding:6px 0;font-weight:700;">${a}</td></tr>
                 <tr><td style="padding:6px 16px 6px 0;color:#666;">Grade</td><td style="padding:6px 0;">${grade} (${group.grades}, ${group.time})</td></tr>
-                <tr><td style="padding:6px 16px 6px 0;color:#666;">School</td><td style="padding:6px 0;">${escapeHtml(school)}</td></tr>
+                <tr><td style="padding:6px 16px 6px 0;color:#666;">School</td><td style="padding:6px 0;">${escapeHtml(school) || "-"}</td></tr>
                 <tr><td style="padding:6px 16px 6px 0;color:#666;">Option</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(pkg.name)}: ${escapeHtml(dayText)}</td></tr>
                 <tr><td style="padding:6px 16px 6px 0;color:#666;">Parent</td><td style="padding:6px 0;">${p}</td></tr>
                 <tr><td style="padding:6px 16px 6px 0;color:#666;">Parent Phone</td><td style="padding:6px 0;">${escapeHtml(parentPhone)}</td></tr>

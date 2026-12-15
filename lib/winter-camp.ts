@@ -1,8 +1,8 @@
-// The Next Rep: Winter Performance Camps: one camp, run as two sessions (Dec 21-23 and Dec 27-29, 2026).
+// The Next Rep: Winter Performance Camps: one camp, run as two sessions (Dec 21-23 and Dec 28-30, 2026).
 // One source of truth for the page and the registration API.
 
 export const WINTER_CAMP_ID = "winter-performance-camp-2026";
-export const WINTER_CAMP_NAME = "The Next Rep: Winter Performance Camps (Dec 21–29)";
+export const WINTER_CAMP_NAME = "The Next Rep: Winter Performance Camps (Dec 21–30)";
 export const WINTER_CAPACITY = 16; // athletes per age group, per day
 export const WINTER_LOCATION = "The Hoop Vancouver";
 export const WINTER_ADDRESS = "11111 Twigg Pl, Richmond, BC";
@@ -27,11 +27,11 @@ export const CAMPS: { id: CampId; name: string; blurb: string; days: CampDay[] }
   {
     id: "session-2",
     name: "Session 2",
-    blurb: "December 27, 28 & 29",
+    blurb: "December 28, 29 & 30",
     days: [
-      { id: "2026-12-27", camp: "session-2", weekday: "Sun", label: "Dec 27", long: "Sunday, December 27" },
       { id: "2026-12-28", camp: "session-2", weekday: "Mon", label: "Dec 28", long: "Monday, December 28" },
       { id: "2026-12-29", camp: "session-2", weekday: "Tue", label: "Dec 29", long: "Tuesday, December 29" },
+      { id: "2026-12-30", camp: "session-2", weekday: "Wed", label: "Dec 30", long: "Wednesday, December 30" },
     ],
   },
 ];
@@ -55,10 +55,10 @@ export function groupForGrade(grade: number) {
 
 export type PackageId = "single-day" | "three-day" | "all-access";
 
-export const PACKAGES: { id: PackageId; name: string; price: number; days: string; blurb: string; best?: boolean }[] = [
-  { id: "single-day", name: "Single Day", price: 99, days: "1 day", blurb: "Pick any one day." },
-  { id: "three-day", name: "Three-Day Camp", price: 249, days: "3 days", blurb: "Session 1 or Session 2." },
-  { id: "all-access", name: "All-Access Six-Day Pass", price: 449, days: "6 days", blurb: "Every day of both camps.", best: true },
+export const PACKAGES: { id: PackageId; name: string; price: number; days: string; count: number; blurb: string; best?: boolean }[] = [
+  { id: "single-day", name: "Single Day", price: 99, days: "1 day", count: 1, blurb: "Pick any one day." },
+  { id: "three-day", name: "Three-Day Camp", price: 249, days: "3 days", count: 3, blurb: "Session 1 or Session 2." },
+  { id: "all-access", name: "All-Access Six-Day Pass", price: 449, days: "6 days", count: 6, blurb: "Every day of both camps.", best: true },
 ];
 
 export const packageById = (id: string) => PACKAGES.find((p) => p.id === id);

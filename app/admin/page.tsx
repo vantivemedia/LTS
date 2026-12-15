@@ -1084,7 +1084,7 @@ const CAMP_LABELS: Record<string, string> = {
   "next-rep-mental-reset-oct23": "Mental Reset Workshop (Oct 23)",
   "transition-hs-surrey-nov": "Transition to HS: Surrey (Nov)",
   "next-rep-competitive-edge-nov11": "Competitive Edge Workshop (Nov 11)",
-  "winter-performance-camp-2026": "Winter Performance Camps (Dec 21–29)",
+  "winter-performance-camp-2026": "Winter Performance Camps (Dec 21–30)",
 };
 
 const SESSION_LABELS: Record<string, string> = {

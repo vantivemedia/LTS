@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Menu, X, ChevronDown } from "lucide-react";
 
@@ -53,6 +54,9 @@ const CTA = {
 };
 
 export default function Navbar() {
+  const pathname = usePathname();
+  // Ad landing page: no site menu to leak visitors, just the logo and one action.
+  const focused = pathname === "/winter-camp";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -89,6 +93,12 @@ export default function Navbar() {
         </Link>
 
         {/* ── デスクトップナビ ── */}
+        {focused ? (
+          <a href="#register"
+             className="bg-white text-black font-black text-sm px-5 sm:px-6 py-3 rounded-sm active:scale-95 transition-all hover:bg-white/90">
+            RESERVE A SPOT
+          </a>
+        ) : (<>
         <nav className="hidden lg:flex items-center gap-4 xl:gap-8 whitespace-nowrap">
           {NAV_LINKS.map((link) =>
             link.children ? (
@@ -153,10 +163,11 @@ export default function Navbar() {
         >
           {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
+        </>)}
       </div>
 
       {/* ── モバイルドロワー ── */}
-      <div className={`
+      {!focused && <div className={`
         lg:hidden overflow-y-auto overscroll-contain transition-all duration-300
         bg-[#0a0a0a]/98 nav-glass border-b border-white/5
         ${menuOpen ? "max-h-[calc(100dvh-4.75rem)] opacity-100" : "max-h-0 opacity-0 pointer-events-none"}
@@ -192,7 +203,7 @@ export default function Navbar() {
             {CTA.label}
           </Link>
         </nav>
-      </div>
+      </div>}
     </header>
   );
 }
