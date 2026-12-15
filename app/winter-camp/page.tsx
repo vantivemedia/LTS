@@ -9,7 +9,7 @@ const body = Instrument_Sans({ subsets: ["latin"], variable: "--wc-body", displa
 
 const TITLE = "The Next Rep: Winter Performance Camps";
 const DESCRIPTION =
-  "Basketball skill development plus strength and conditioning in every two-hour session. Christmas Camp Dec 21–23 and New Year’s Camp Dec 27–29 at The Hoop Vancouver. Grades 4–12. 16 athletes per age group, per day.";
+  "Basketball skill development plus strength and conditioning every day. Two sessions: Dec 21–23 and Dec 27–29 at The Hoop Vancouver. Grades 4–10 (training for Grades 11 & 12 offered separately). 16 athletes per age group, per day.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ltseliteprep.ca"),
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     siteName: "LTS Elite Prep",
     type: "website",
     locale: "en_CA",
-    images: [{ url: "/images/winter-camp-og.jpg", width: 1200, height: 630, alt: "The Next Rep: Winter Performance Camps. Christmas Camp Dec 21–23, New Year’s Camp Dec 27–29." }],
+    images: [{ url: "/images/winter-camp-og.jpg", width: 1200, height: 630, alt: "The Next Rep: Winter Performance Camps. Two sessions: Dec 21–23 and Dec 27–29." }],
   },
   twitter: {
     card: "summary_large_image",

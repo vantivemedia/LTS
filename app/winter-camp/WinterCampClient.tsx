@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import { trackEvent, getSessionId, getAttribution } from "@/lib/analytics";
 import {
-  ALL_DAYS, CAMPS, GROUPS, PACKAGES, WINTER_ADDRESS, WINTER_CAPACITY, WINTER_LOCATION, WINTER_MAP_URL,
+  ALL_DAYS, CAMPS, GROUPS, PACKAGES, TRAINING_11_12, WINTER_ADDRESS, WINTER_CAPACITY, WINTER_LOCATION, WINTER_MAP_URL,
   groupForGrade, packageById, type PackageId,
 } from "@/lib/winter-camp";
 
@@ -20,7 +20,7 @@ const ICE = "#bcd3d8";
 const D = { fontFamily: "var(--wc-display), Impact, sans-serif", textTransform: "uppercase" } as const;
 const M = { fontFamily: "var(--wc-mono), ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.14em" } as const;
 
-const GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+const GRADES = [4, 5, 6, 7, 8, 9, 10];
 
 const FIELD =
   "w-full bg-transparent border-0 border-b-2 rounded-none px-0 py-2.5 text-lg font-medium outline-none transition-colors placeholder:opacity-40";
@@ -35,14 +35,14 @@ function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: str
 }
 
 type Counts = Record<string, Record<string, number>>;
-type Done = { athlete: string; email: string; price: number; pkg: string; days: string[]; group: { grades: string; time: string; training: boolean } };
+type Done = { athlete: string; email: string; price: number; pkg: string; days: string[]; group: { grades: string; time: string } };
 
 export default function WinterCampClient() {
   const [counts, setCounts] = useState<Counts | null>(null);
   const [grade, setGrade] = useState("");
   const [packageId, setPackageId] = useState<PackageId | "">("");
   const [pickedDay, setPickedDay] = useState(""); // single-day: a day id
-  const [pickedCamp, setPickedCamp] = useState(""); // three-day: "christmas" | "newyear"
+  const [pickedCamp, setPickedCamp] = useState(""); // three-day: "session-1" | "session-2"
   const [athleteName, setAthleteName] = useState("");
   const [school, setSchool] = useState("");
   const [parentName, setParentName] = useState("");
@@ -123,7 +123,7 @@ export default function WinterCampClient() {
         throw new Error(d.error || "Registration failed");
       }
       trackEvent("button_click", "/winter-camp", "winter_camp_registered");
-      setDone({ athlete: athleteName, email: parentEmail, price: d.price ?? pkg.price, pkg: d.package ?? pkg.name, days: d.days ?? [], group: d.group ?? { grades: group!.grades, time: group!.time, training: group!.training } });
+      setDone({ athlete: athleteName, email: parentEmail, price: d.price ?? pkg.price, pkg: d.package ?? pkg.name, days: d.days ?? [], group: d.group ?? { grades: group!.grades, time: group!.time } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please email info@ltseliteprep.ca");
     } finally {
@@ -150,7 +150,6 @@ export default function WinterCampClient() {
             <div className="p-7 sm:p-9">
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.7 }}>{done.pkg}</p>
               <p className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>{done.group.grades} · {done.group.time}</p>
-              {done.group.training && <p className="text-[11px] mb-2" style={{ ...M, color: "#f3c1b6" }}>Training, not camp</p>}
               <p className="text-sm mb-5" style={{ opacity: 0.8 }}>{WINTER_LOCATION}, {WINTER_ADDRESS}</p>
               <div className="wc-perf mb-5" />
               <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-[15px]">
@@ -172,7 +171,7 @@ export default function WinterCampClient() {
   }
 
   // ── Page ──────────────────────────────────────────────────
-  const strip = ["Christmas Camp · Dec 21 / 22 / 23", "New Year’s Camp · Dec 27 / 28 / 29", "Grades 4–12", "16 athletes per group, per day"];
+  const strip = ["Session 1 · Dec 21 / 22 / 23", "Session 2 · Dec 27 / 28 / 29", "Grades 4–10", "16 athletes per group, per day"];
 
   return (
     <main className="overflow-x-clip" style={root}>
@@ -205,7 +204,7 @@ export default function WinterCampClient() {
                 />
               </div>
               <div className="absolute -bottom-5 -left-3 sm:-left-6 px-4 py-3 text-white rotate-[-4deg]" style={{ background: RED }}>
-                <p className="text-[10px]" style={{ ...M, opacity: 0.85 }}>Two camps</p>
+                <p className="text-[10px]" style={{ ...M, opacity: 0.85 }}>Two sessions</p>
                 <p className="text-3xl sm:text-4xl leading-none" style={{ ...D, fontWeight: 800 }}>Dec 21–23<br />Dec 27–29</p>
               </div>
             </div>
@@ -249,43 +248,25 @@ export default function WinterCampClient() {
         </div>
       </div>
 
-      {/* Letter */}
-      <section className="wc-paper py-20 sm:py-28">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12">
-          <p className="lg:col-span-3 text-xs pt-3" style={{ ...M, color: RED }}>A note to parents</p>
-          <div className="lg:col-span-8">
-            <p className="text-3xl sm:text-5xl leading-[1.05] font-semibold tracking-tight mb-8">
-              Hi Parents, we&rsquo;re excited to announce our upcoming <span style={{ color: RED }}>The Next Rep: Winter Performance Camps</span>!
-            </p>
-            <p className="text-lg sm:text-xl leading-relaxed max-w-2xl mb-12" style={{ color: "rgba(21,18,15,0.8)" }}>
-              This winter break, we&rsquo;re introducing an enhanced training experience that combines high-level basketball skill development with specialized strength and conditioning.
-            </p>
-            <p className="leading-[0.9] text-[clamp(2.6rem,7vw,5.5rem)] max-w-4xl" style={{ ...D, fontWeight: 800 }}>
-              Our goal is to develop not only better basketball players, but better overall <span style={{ color: RED }}>athletes.</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* What to expect */}
       <section className="py-20 sm:py-28" style={{ background: GREEN, color: PAPER }}>
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <p className="text-xs mb-5" style={{ ...M, color: "#f3c1b6" }}>What to expect</p>
-          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-4" style={{ ...D, fontWeight: 900 }}>Each two-hour<br />session</h2>
+          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-4" style={{ ...D, fontWeight: 900 }}>Every two-hour<br />camp day</h2>
           <p className="text-lg max-w-2xl mb-12" style={{ opacity: 0.85 }}>
-            Athletes rotate between basketball and athletic performance stations, maximizing their development throughout each session.
+            Athletes rotate between basketball and athletic performance stations, maximizing their development throughout each day.
           </p>
 
-          {/* The session as a proportional bar: 50 + 50 */}
+          {/* A camp day as a proportional bar: 45 + 45 */}
           <div className="grid md:grid-cols-2">
             <div className="p-7 sm:p-10" style={{ background: RED }}>
-              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
+              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>45</p>
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.85 }}>Minutes</p>
               <h3 className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Basketball skill development</h3>
               <p style={{ opacity: 0.92 }}>Led by Coach Paolo Labrador.</p>
             </div>
             <div className="p-7 sm:p-10" style={{ background: PAPER, color: INK }}>
-              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
+              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>45</p>
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.6 }}>Minutes</p>
               <h3 className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Strength &amp; conditioning</h3>
               <p style={{ opacity: 0.8 }}>Age-specific, led by a dedicated performance coach.</p>
@@ -303,8 +284,8 @@ export default function WinterCampClient() {
       {/* Dates */}
       <section id="dates" className="wc-paper py-20 sm:py-28 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <p className="text-xs mb-5" style={{ ...M, color: RED }}>Camp dates</p>
-          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-12 sm:mb-16" style={{ ...D, fontWeight: 900 }}>Six days.<br />Two camps.</h2>
+          <p className="text-xs mb-5" style={{ ...M, color: RED }}>Dates</p>
+          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-12 sm:mb-16" style={{ ...D, fontWeight: 900 }}>Six days.<br />Two sessions.</h2>
 
           <div className="space-y-12 sm:space-y-14">
             {CAMPS.map((c, ci) => (
@@ -342,7 +323,6 @@ export default function WinterCampClient() {
                     <span className="wc-leader" aria-hidden="true" />
                     <p className="text-xl sm:text-3xl font-semibold whitespace-nowrap">{g.time}</p>
                   </div>
-                  {g.training && <p className="text-[11px] mt-2" style={{ ...M, color: RED }}>Training, not camp</p>}
                 </div>
               ))}
               <div className="border-t-2 pt-5 sm:pt-6" style={{ borderColor: INK }}>
@@ -353,6 +333,27 @@ export default function WinterCampClient() {
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* Grades 11 & 12: training only, not part of the camp */}
+      <section id="training" className="py-20 sm:py-28 scroll-mt-20" style={{ background: ICE }}>
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+          <div className="lg:col-span-7">
+            <p className="text-xs mb-5" style={{ ...M, color: RED }}>Separate from the camp</p>
+            <h2 className="leading-[0.85] text-[clamp(3rem,9vw,7.5rem)] mb-6 whitespace-nowrap" style={{ ...D, fontWeight: 900 }}>{TRAINING_11_12.grades}</h2>
+            <p className="text-2xl sm:text-3xl font-semibold leading-tight max-w-xl">
+              Training is available for Grades 11 and 12. It is not part of the camp.
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-[11px] mb-1" style={{ ...M, opacity: 0.65 }}>Daily · same six days</p>
+            <p className="leading-none text-4xl sm:text-5xl mb-6 whitespace-nowrap" style={{ ...D, fontWeight: 800 }}>{TRAINING_11_12.time}</p>
+            <p className="text-[15px] leading-relaxed">
+              {WINTER_LOCATION}, {WINTER_ADDRESS}. Questions? Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a>.
+            </p>
           </div>
         </div>
       </section>
@@ -411,10 +412,12 @@ export default function WinterCampClient() {
                 <option value="">Select grade</option>
                 {GRADES.map((g) => <option key={g} value={g}>Grade {g}</option>)}
               </select>
+              <p className="mt-2 text-xs" style={{ opacity: 0.65 }}>
+                Camp is for Grades 4–10. In Grade 11 or 12? <a href="#training" className="underline">Training is offered separately.</a>
+              </p>
               {group && (
                 <p className="mt-3 text-sm font-semibold flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span>{group.grades} · {group.time}</span>
-                  {group.training && <span className="text-[10px] px-2 py-0.5 text-white" style={{ ...M, background: RED }}>Training, not camp</span>}
                 </p>
               )}
             </div>
@@ -447,7 +450,7 @@ export default function WinterCampClient() {
             {packageId && (
               <fieldset>
                 <legend className="text-[11px] mb-3" style={{ ...M, color: "rgba(21,18,15,0.6)" }}>
-                  3 / {packageId === "single-day" ? "Choose your day" : packageId === "three-day" ? "Choose your camp" : "Your days"}
+                  3 / {packageId === "single-day" ? "Choose your day" : packageId === "three-day" ? "Choose your session" : "Your days"}
                 </legend>
 
                 {packageId === "single-day" && (
@@ -568,7 +571,7 @@ export default function WinterCampClient() {
               </button>
               {!canSubmit && !loading && (
                 <p className="text-xs mt-3 text-center" style={{ opacity: 0.65 }}>
-                  {!group ? "Choose a grade first." : !pkg ? "Choose an option." : !daysReady ? "Choose your day or camp." : ""}
+                  {!group ? "Choose a grade first." : !pkg ? "Choose an option." : !daysReady ? "Choose your day or session." : ""}
                 </p>
               )}
               <p className="text-xs mt-3 text-center leading-relaxed" style={{ opacity: 0.65 }}>

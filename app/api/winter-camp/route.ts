@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 });
     }
     const group = groupForGrade(grade);
-    if (!group) return NextResponse.json({ error: "These camps are for athletes in grades 4–12" }, { status: 400 });
+    if (!group) return NextResponse.json({ error: "The camp is for athletes in grades 4–10. Training for grades 11 and 12 is offered separately: email info@ltseliteprep.ca." }, { status: 400 });
     if (!pkg) return NextResponse.json({ error: "Please choose a registration option" }, { status: 400 });
 
     // The days are decided from the package, never trusted from the browser.
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       days = [requested[0]];
     } else {
       const camp = CAMPS.find((c) => requested.length > 0 && c.days.some((d) => d.id === requested[0]));
-      if (!camp) return NextResponse.json({ error: "Please choose Christmas Camp or New Year's Camp" }, { status: 400 });
+      if (!camp) return NextResponse.json({ error: "Please choose Session 1 or Session 2" }, { status: 400 });
       days = camp.days.map((d) => d.id);
     }
     const dayInfos = days.map((id) => dayById(id)!);
@@ -167,7 +167,6 @@ export async function POST(request: Request) {
         const resend = new Resend(process.env.RESEND_API_KEY);
         const a = escapeHtml(athleteName);
         const p = escapeHtml(parentName);
-        const sessionKind = group.training ? "training session (not camp)" : "camp";
         const scheduleRows = dayInfos
           .map(
             (d) =>
@@ -197,7 +196,7 @@ export async function POST(request: Request) {
                     <table style="width:100%;border-collapse:collapse;font-size:14px;">
                       <tr><td style="padding:6px 0;color:#666;">Athlete</td><td style="padding:6px 0;font-weight:700;">${a} (Grade ${grade})</td></tr>
                       <tr><td style="padding:6px 0;color:#666;">Option</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(pkg.name)}</td></tr>
-                      <tr><td style="padding:6px 0;color:#666;">Group</td><td style="padding:6px 0;font-weight:700;">${group.grades} · ${group.time} (${sessionKind})</td></tr>
+                      <tr><td style="padding:6px 0;color:#666;">Group</td><td style="padding:6px 0;font-weight:700;">${group.grades} · ${group.time}</td></tr>
                       <tr><td style="padding:6px 0;color:#666;">Location</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(WINTER_LOCATION)}, ${escapeHtml(WINTER_ADDRESS)}</td></tr>
                       <tr><td style="padding:6px 0;color:#666;">Amount Due</td><td style="padding:6px 0;font-size:20px;font-weight:900;">$${pkg.price}.00</td></tr>
                     </table>
@@ -255,7 +254,7 @@ export async function POST(request: Request) {
       price: pkg.price,
       package: pkg.name,
       days: dayInfos.map((d) => d.long),
-      group: { grades: group.grades, time: group.time, training: group.training },
+      group: { grades: group.grades, time: group.time },
     });
   } catch (err) {
     console.error("Winter camp API Error:", err);
