@@ -43,7 +43,7 @@ export type GroupId = 1 | 2;
 
 export const GROUPS: { id: GroupId; grades: string; min: number; max: number; time: string }[] = [
   { id: 1, grades: "Grades 4–7", min: 4, max: 7, time: "9:00 AM – 11:00 AM" },
-  { id: 2, grades: "Grades 8–10", min: 8, max: 10, time: "11:30 AM – 1:30 PM" },
+  { id: 2, grades: "Grades 8–10", min: 8, max: 10, time: "11:00 AM – 1:00 PM" },
 ];
 
 // Grades 11/12 are not part of the camp. Training is offered to them separately, same days.
