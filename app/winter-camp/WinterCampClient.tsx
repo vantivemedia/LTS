@@ -190,7 +190,7 @@ export default function WinterCampClient() {
           <div className="p-6 sm:p-7 mb-10" style={{ border: `2px solid ${INK}` }}>
             <p className="text-[11px] mb-2" style={{ ...M, color: RED }}>To confirm your spot</p>
             <p className="text-lg leading-snug">
-              E-transfer <strong>${done.price}</strong> to <strong>info@ltseliteprep.ca</strong> within 48 hours. Note: &ldquo;{done.athlete} &mdash; Winter Camp&rdquo;.
+              E-transfer <strong>${done.price}</strong> to <strong>info@ltseliteprep.ca</strong> within 48 hours. Note: &ldquo;{done.athlete}{" — "}Winter Camp&rdquo;.
             </p>
           </div>
           <Link href="/" className="font-semibold underline underline-offset-4">Back to home</Link>
@@ -246,8 +246,8 @@ export default function WinterCampClient() {
             <div className="wc-rise relative mt-10 lg:mt-0 lg:absolute lg:right-0 lg:top-2 lg:w-[30%] max-w-sm lg:max-w-none" style={{ "--i": "0.45s" } as React.CSSProperties}>
               <div className="relative aspect-[4/5] overflow-hidden" style={{ background: ICE }}>
                 <Image
-                  src="/images/winter-camp-hero.jpg"
-                  alt="A young athlete in a white shirt squares up with the ball during training at The Hoop"
+                  src="/images/winter-camp-hero-2.jpg"
+                  alt="A coach talks with an athlete on the court at The Hoop"
                   fill
                   priority
                   sizes="(max-width: 1024px) 80vw, 400px"
@@ -261,43 +261,43 @@ export default function WinterCampClient() {
       </section>
 
       {/* What to expect */}
-      <section className="py-20 sm:py-28" style={{ background: GREEN, color: PAPER }}>
+      <section className="py-14 sm:py-28" style={{ background: GREEN, color: PAPER }}>
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <p className="text-xs mb-5" style={{ ...M, color: "#f3c1b6" }}>What to expect</p>
+          <p className="text-xs mb-4 sm:mb-5" style={{ ...M, color: "#f3c1b6" }}>What to expect</p>
           <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-4" style={{ ...D, fontWeight: 900 }}><span className="whitespace-nowrap">Every two-hour</span><br />camp day</h2>
-          <p className="text-xl max-w-2xl mb-12 font-semibold">
+          <p className="text-lg sm:text-xl max-w-2xl mb-8 sm:mb-12 font-semibold">
             This winter break, we&rsquo;re introducing an enhanced training experience that combines high-level basketball skill development with specialized strength and conditioning.
           </p>
 
           {/* A camp day as a proportional bar: 50 + 50 */}
-          <div className="grid md:grid-cols-2">
-            <div className="p-7 sm:p-10" style={{ background: RED }}>
-              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
+          <div className="grid grid-cols-2">
+            <div className="p-4 sm:p-10" style={{ background: RED }}>
+              <p className="leading-[0.8] text-[5.5rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.85 }}>Minutes</p>
-              <h3 className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Basketball skill development</h3>
-              <p style={{ opacity: 0.92 }}>Led by Coach Paolo Labrador.</p>
+              <h3 className="text-2xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Basketball skill development</h3>
+              <p className="text-sm sm:text-base" style={{ opacity: 0.92 }}>Led by Coach Paolo Labrador.</p>
             </div>
-            <div className="p-7 sm:p-10" style={{ background: PAPER, color: INK }}>
-              <p className="leading-[0.8] text-[9rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
+            <div className="p-4 sm:p-10" style={{ background: PAPER, color: INK }}>
+              <p className="leading-[0.8] text-[5.5rem] sm:text-[12rem]" style={{ ...D, fontWeight: 900 }}>50</p>
               <p className="text-[11px] mb-3" style={{ ...M, opacity: 0.6 }}>Minutes</p>
-              <h3 className="text-3xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Strength &amp; conditioning</h3>
-              <p style={{ opacity: 0.8 }}>Age-specific, led by Devin Thandi.</p>
+              <h3 className="text-2xl sm:text-4xl leading-none mb-2" style={{ ...D, fontWeight: 800 }}>Strength &amp; conditioning</h3>
+              <p className="text-sm sm:text-base" style={{ opacity: 0.8 }}>Age-specific, led by Devin Thandi.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Dates */}
-      <section id="dates" className="wc-paper py-20 sm:py-28 scroll-mt-20">
+      <section id="dates" className="wc-paper py-14 sm:py-28 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <p className="text-xs mb-5" style={{ ...M, color: RED }}>Dates</p>
-          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-12 sm:mb-16" style={{ ...D, fontWeight: 900 }}>Six days.<br />Two sessions.</h2>
+          <p className="text-xs mb-4 sm:mb-5" style={{ ...M, color: RED }}>Dates</p>
+          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-8 sm:mb-16" style={{ ...D, fontWeight: 900 }}>Six days.<br />Two sessions.</h2>
 
-          <div className="space-y-12 sm:space-y-14">
+          <div className="space-y-8 sm:space-y-14">
             {CAMPS.map((c, ci) => (
               <div key={c.id} className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-end">
                 <div className="lg:col-span-4">
-                  <h3 className="text-5xl sm:text-6xl leading-[0.9]" style={{ ...D, fontWeight: 800 }}>{c.name}</h3>
+                  <h3 className="text-4xl sm:text-6xl leading-[0.9]" style={{ ...D, fontWeight: 800 }}>{c.name}</h3>
                   <p className="text-xs mt-2" style={{ ...M, color: ci ? GREEN : RED }}>{c.blurb}</p>
                 </div>
                 <div className="lg:col-span-8 grid grid-cols-3 gap-3 sm:gap-5">
@@ -316,14 +316,14 @@ export default function WinterCampClient() {
             ))}
           </div>
 
-          <div className="mt-24 sm:mt-28 grid lg:grid-cols-12 gap-8 lg:gap-10">
+          <div className="mt-12 sm:mt-28 grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10">
             <div className="lg:col-span-4">
               <p className="text-xs mb-4" style={{ ...M, color: RED }}>Daily schedule</p>
-              <h3 className="leading-[0.88] text-6xl sm:text-7xl" style={{ ...D, fontWeight: 900 }}>Find your group</h3>
+              <h3 className="leading-[0.88] text-5xl sm:text-7xl" style={{ ...D, fontWeight: 900 }}>Find your group</h3>
             </div>
             <div className="lg:col-span-8">
               {GROUPS.map((g) => (
-                <div key={g.id} className="py-5 sm:py-6 border-t-2" style={{ borderColor: INK }}>
+                <div key={g.id} className="py-4 sm:py-6 border-t-2" style={{ borderColor: INK }}>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-3">
                     <p className="text-5xl sm:text-6xl leading-none whitespace-nowrap" style={{ ...D, fontWeight: 800 }}>{g.grades}</p>
                     <span className="wc-leader hidden sm:block" aria-hidden="true" />
@@ -351,10 +351,10 @@ export default function WinterCampClient() {
 
 
       {/* Pricing */}
-      <section id="pricing" className="wc-paper-dark py-20 sm:py-28">
+      <section id="pricing" className="wc-paper-dark py-14 sm:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <p className="text-xs mb-5" style={{ ...M, color: RED }}>Registration &amp; pricing</p>
-          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-14" style={{ ...D, fontWeight: 900 }}>Pick your<br />days</h2>
+          <p className="text-xs mb-4 sm:mb-5" style={{ ...M, color: RED }}>Registration &amp; pricing</p>
+          <h2 className="leading-[0.85] text-[clamp(3.2rem,10vw,8rem)] mb-8 sm:mb-14" style={{ ...D, fontWeight: 900 }}>Pick your<br />days</h2>
 
           <div className="grid md:grid-cols-3 gap-6 md:gap-5 items-start">
             {PACKAGES.map((p, i) => {
@@ -627,10 +627,10 @@ export default function WinterCampClient() {
       </section>
 
       {/* FAQ: facts only */}
-      <section className="wc-paper py-16 sm:py-24">
+      <section className="wc-paper py-12 sm:py-24">
         <div className="max-w-4xl mx-auto px-5 sm:px-8">
           <p className="text-xs mb-4" style={{ ...M, color: RED }}>Good to know</p>
-          <h2 className="leading-[0.85] text-[clamp(3rem,9vw,6.5rem)] mb-10" style={{ ...D, fontWeight: 900 }}>Quick answers</h2>
+          <h2 className="leading-[0.85] text-[clamp(3rem,9vw,6.5rem)] mb-6 sm:mb-10" style={{ ...D, fontWeight: 900 }}>Quick answers</h2>
           <div className="border-b-2" style={{ borderColor: INK }}>
             {FAQ.map(({ q, a }) => (
               <details key={q} className="group border-t-2" style={{ borderColor: INK }}>
@@ -646,18 +646,21 @@ export default function WinterCampClient() {
       </section>
 
       {/* Sign-off */}
-      <section className="wc-paper py-20 sm:py-28">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10">
-          <p className="lg:col-span-8 leading-[0.85] text-[clamp(3.4rem,9.5vw,8rem)]" style={{ ...D, fontWeight: 900 }}>
+      <section className="wc-paper py-12 sm:py-28">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-6 sm:gap-10">
+          <p className="lg:col-span-8 leading-[0.85] text-[clamp(2.8rem,9.5vw,8rem)]" style={{ ...D, fontWeight: 900 }}>
             Develop the skill.<br /><span style={{ color: RED }}>Build the athlete.</span>
           </p>
           <div className="lg:col-span-4 lg:pt-4">
-            <p className="text-lg leading-relaxed mb-5" style={{ color: "rgba(21,18,15,0.82)" }}>
+            <p className="hidden sm:block text-lg leading-relaxed mb-5" style={{ color: "rgba(21,18,15,0.82)" }}>
               Whether your athlete is looking to build confidence, improve their basketball skills or gain a competitive advantage heading into the new year, this is an opportunity to make the most of their winter break.
             </p>
-            <p className="text-lg mb-8">We look forward to seeing everyone back on the court!</p>
+            <p className="text-lg mb-5 sm:mb-8">We look forward to seeing everyone back on the court!</p>
             <p className="text-3xl leading-none" style={{ ...D, fontWeight: 800 }}>Paolo Labrador</p>
             <p className="text-[11px] mt-2" style={{ ...M, opacity: 0.65 }}>Founder &amp; Basketball Performance Coach</p>
+            <a href="#register" onClick={() => track("winter_camp_cta_footer")} className="mt-8 hidden lg:inline-flex items-center justify-center gap-2 px-8 py-4 font-bold text-white" style={{ background: RED }}>
+              Reserve my spot <ArrowRight className="w-5 h-5" />
+            </a>
           </div>
         </div>
       </section>
