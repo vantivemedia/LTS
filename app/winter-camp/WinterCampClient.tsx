@@ -62,7 +62,7 @@ export default function WinterCampClient() {
   const [pickedCamp, setPickedCamp] = useState(""); // three-day: "session-1" | "session-2"
   const [trainingDays, setTrainingDays] = useState<string[]>([]); // Grades 11 & 12: any of the six days
   const [codeInput, setCodeInput] = useState("");
-  const [applied, setApplied] = useState<{ code: string; percent: number } | null>(null);
+  const [applied, setApplied] = useState<{ code: string; percent: number; note?: string } | null>(null);
   const [codeError, setCodeError] = useState("");
   const [checkingCode, setCheckingCode] = useState(false);
   const [athleteName, setAthleteName] = useState("");
@@ -149,7 +149,7 @@ export default function WinterCampClient() {
         setCodeError(d.error || "That code isn't valid");
         return;
       }
-      setApplied({ code: d.code, percent: d.percent });
+      setApplied({ code: d.code, percent: d.percent, note: d.note });
       setCodeInput(d.code);
     } catch {
       setCodeError("Couldn't check that code. Please try again.");
@@ -717,6 +717,7 @@ export default function WinterCampClient() {
               <p role="status" className="mt-2 text-sm font-semibold" style={{ color: codeError ? RED : GREEN }}>
                 {codeError || (applied ? `${applied.code} applied: ${applied.percent}% off${basePrice ? `. ${money(basePrice)} is now ${money(total)}.` : "."}` : "")}
               </p>
+              {applied?.note && <p className="mt-1 text-xs" style={{ opacity: 0.7 }}>{applied.note}</p>}
             </div>
 
             {error && <p role="alert" className="px-4 py-3 text-sm font-semibold border-2" style={{ borderColor: RED, color: RED }}>{error}</p>}

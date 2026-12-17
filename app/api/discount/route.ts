@@ -11,7 +11,8 @@ export async function POST(request: Request) {
     if (body.product === "winter-camp") {
       const found = findWinterCode(body.code);
       if (!found) return NextResponse.json({ valid: false, error: "That code isn't valid" });
-      return NextResponse.json({ valid: true, code: found.code, percent: found.percent });
+      const note = found.sibling ? "For a sibling: register your first child, then use the same parent email." : "";
+      return NextResponse.json({ valid: true, code: found.code, percent: found.percent, note });
     }
 
     const product = PRO_PRODUCTS[String(body.product || "") as ProProductId];

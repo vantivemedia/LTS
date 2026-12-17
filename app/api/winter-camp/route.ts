@@ -30,14 +30,14 @@ function getClient() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
-type Row = { athlete_name: string; grade: string | null; dropin_session: string | null; parent_email?: string };
+type Row = { athlete_name: string; grade: string | null; dropin_session: string | null; parent_email?: string; referred_by?: string | null };
 
 // counts[groupId][dayId] = registered athletes
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function loadCounts(supabase: any) {
   const { data } = await supabase
     .from("camp_registrations")
-    .select("athlete_name, grade, dropin_session, parent_email")
+    .select("athlete_name, grade, dropin_session, parent_email, referred_by")
     .eq("camp_id", WINTER_CAMP_ID)
     .neq("status", "cancelled");
   const rows: Row[] = data || [];
@@ -138,6 +138,21 @@ export async function POST(request: Request) {
         },
         { status: 409 }
       );
+    }
+    // Sibling code: the same parent must already have a different child registered without it.
+    if (discount?.sibling) {
+      const hasFirstChild = rows.some(
+        (r) =>
+          r.parent_email?.toLowerCase() === parentEmail &&
+          r.athlete_name.trim().toLowerCase() !== athleteName.toLowerCase() &&
+          r.referred_by !== `Code ${discount.code}`
+      );
+      if (!hasFirstChild) {
+        return NextResponse.json(
+          { error: `${discount.code} is for a sibling. Register your first child at full price, then use the same parent email for the next one.` },
+          { status: 400 }
+        );
+      }
     }
     const mine = rows.filter(
       (r) => r.parent_email?.toLowerCase() === parentEmail && r.athlete_name.trim().toLowerCase() === athleteName.toLowerCase()

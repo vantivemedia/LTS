@@ -25,10 +25,13 @@ export function normalizeCode(raw: unknown): string {
 }
 
 // Winter camp and Grade 11/12 open training. A separate list so these never apply to LTS PRO.
-export const WINTER_CODES: { code: string; percent: number }[] = [
+// sibling: only for a second child, checked against the parent email when they register.
+export const WINTER_CODES: { code: string; percent: number; sibling?: boolean }[] = [
   { code: "UPREP15", percent: 15 },
   { code: "WAVES15", percent: 15 },
   { code: "SFU15", percent: 15 },
+  { code: "EXPLOSIVE15", percent: 15 },
+  { code: "SIBLING50", percent: 50, sibling: true },
 ];
 
 export function findWinterCode(raw: unknown) {
