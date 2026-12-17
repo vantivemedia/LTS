@@ -7,7 +7,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { trackEvent, getSessionId, getAttribution } from "@/lib/analytics";
 import {
   ALL_DAYS, CAMPS, GROUPS, PACKAGES, TRAINING_11_12, WINTER_ADDRESS, WINTER_CAPACITY, WINTER_LOCATION, WINTER_MAP_URL,
-  groupForGrade, packageById, type PackageId,
+  groupForGrade, isTrainingGrade, money, packageById, withPercentOff, type PackageId,
 } from "@/lib/winter-camp";
 
 // A printed game-day program: warm paper, ink, brick red, evergreen, and one frosty blue for the photo.
@@ -21,10 +21,11 @@ const D = { fontFamily: "var(--wc-display), Impact, sans-serif", fontStretch: "6
 const M = { fontFamily: "var(--wc-mono), ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.14em" } as const;
 
 const GRADES = [4, 5, 6, 7, 8, 9, 10];
+const TRAINING_GRADES = [11, 12];
 
 // Real athlete feedback and numbers already used on the LTS homepage.
 const PROOF = [
-  { quote: "Coach Paolo showed care for every little detail and made sure to keep me right during my off season before college basketball.", author: "Justin Pamintuan", role: "Byrne Creek / Capilano University" },
+  { quote: "Improved not just strict bag and skill work but both off ball movement and passing. Being able to read defenses while playing through contact.", author: "Andres Garcia", role: "UPREP Canada / Western University" },
   { quote: "Very high level skills training. \u2026 Conditioning at LTS has also been a key part of growth.", author: "Vincent Velasquez", role: "Vancouver College / University of the Fraser Valley" },
 ];
 
@@ -34,7 +35,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: "What is included?", a: <>Every camp day is split half and half: basketball skill development led by Coach Paolo Labrador and guest coaches, and age-specific strength and conditioning led by Devin Thandi and guest coaches. It also includes dynamic warm-ups, competitive drills and athlete development education.</> },
   { q: "How big are the groups?", a: <>Registration is limited to {WINTER_CAPACITY} athletes per age group, per day, so athletes get small-group instruction and individualized feedback.</> },
   { q: "Where is it?", a: <>{WINTER_LOCATION}, {WINTER_ADDRESS}. <a href={WINTER_MAP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Open in Maps</a></> },
-  { q: "My athlete is in Grade 11 or 12.", a: <>Training is available for Grades 11 and 12, separate from the camp, daily {TRAINING_11_12.time}. Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a> with any questions.</> },
+  { q: "My athlete is in Grade 11 or 12.", a: <>Grades 11 and 12 have open training, separate from the camp, {TRAINING_11_12.time} on every camp day. It&rsquo;s ${TRAINING_11_12.price} a day: choose Grade 11 or 12 in the <a href="#register" className="font-semibold underline underline-offset-4">form</a> and pick your days.</> },
   { q: "Need to change something?", a: <>Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a> or see our <Link href="/policies" className="font-semibold underline underline-offset-4">policies</Link>.</> },
 ];
 
@@ -51,7 +52,7 @@ function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: str
 }
 
 type Counts = Record<string, Record<string, number>>;
-type Done = { athlete: string; email: string; price: number; pkg: string; days: string[]; group: { grades: string; time: string } };
+type Done = { athlete: string; email: string; price: number; kind: string; pkg: string; days: string[]; group: { grades: string; time: string } };
 
 export default function WinterCampClient() {
   const [counts, setCounts] = useState<Counts | null>(null);
@@ -59,6 +60,11 @@ export default function WinterCampClient() {
   const [packageId, setPackageId] = useState<PackageId | "">("");
   const [pickedDay, setPickedDay] = useState(""); // single-day: a day id
   const [pickedCamp, setPickedCamp] = useState(""); // three-day: "session-1" | "session-2"
+  const [trainingDays, setTrainingDays] = useState<string[]>([]); // Grades 11 & 12: any of the six days
+  const [codeInput, setCodeInput] = useState("");
+  const [applied, setApplied] = useState<{ code: string; percent: number } | null>(null);
+  const [codeError, setCodeError] = useState("");
+  const [checkingCode, setCheckingCode] = useState(false);
   const [athleteName, setAthleteName] = useState("");
   const [school, setSchool] = useState("");
   const [parentName, setParentName] = useState("");
@@ -101,25 +107,60 @@ export default function WinterCampClient() {
   }, []);
 
   const gradeNum = parseInt(grade, 10);
-  const group = Number.isFinite(gradeNum) ? groupForGrade(gradeNum) : null;
-  const pkg = packageId ? packageById(packageId) : undefined;
+  const training = isTrainingGrade(gradeNum);
+  const group = training ? TRAINING_11_12 : Number.isFinite(gradeNum) ? groupForGrade(gradeNum) : null;
+  const pkg = !training && packageId ? packageById(packageId) : undefined;
 
   const selectedDayIds = useMemo(() => {
+    if (training) return trainingDays;
     if (packageId === "all-access") return ALL_DAYS.map((d) => d.id);
     if (packageId === "single-day") return pickedDay ? [pickedDay] : [];
     if (packageId === "three-day") return CAMPS.find((c) => c.id === pickedCamp)?.days.map((d) => d.id) || [];
     return [];
-  }, [packageId, pickedDay, pickedCamp]);
+  }, [training, trainingDays, packageId, pickedDay, pickedCamp]);
 
   const left = (dayId: string): number | null =>
     group && counts ? Math.max(0, WINTER_CAPACITY - (counts[String(group.id)]?.[dayId] ?? 0)) : null;
   const fullSelected = selectedDayIds.filter((id) => left(id) === 0);
   const daysReady = packageId === "all-access" || (packageId === "single-day" && !!pickedDay) || (packageId === "three-day" && !!pickedCamp);
-  const canSubmit = !!group && !!pkg && daysReady && fullSelected.length === 0;
+  const canSubmit = !!group && fullSelected.length === 0 && (training ? trainingDays.length > 0 : !!pkg && daysReady);
+  // What they pay, before and after a discount code.
+  const basePrice = training ? TRAINING_11_12.price * trainingDays.length : pkg?.price ?? 0;
+  const total = applied ? withPercentOff(basePrice, applied.percent) : basePrice;
+
+  function toggleTrainingDay(id: string) {
+    setTrainingDays((days) => (days.includes(id) ? days.filter((d) => d !== id) : [...days, id]));
+    setError("");
+  }
+
+  async function applyCode() {
+    if (!codeInput.trim()) return;
+    setCheckingCode(true);
+    setCodeError("");
+    try {
+      const res = await fetch("/api/discount", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: codeInput, product: "winter-camp" }),
+      });
+      const d = await res.json();
+      if (!d.valid) {
+        setApplied(null);
+        setCodeError(d.error || "That code isn't valid");
+        return;
+      }
+      setApplied({ code: d.code, percent: d.percent });
+      setCodeInput(d.code);
+    } catch {
+      setCodeError("Couldn't check that code. Please try again.");
+    } finally {
+      setCheckingCode(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!canSubmit || !pkg) return;
+    if (!canSubmit || !group) return;
     setLoading(true);
     setError("");
     try {
@@ -128,8 +169,9 @@ export default function WinterCampClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           athleteName, grade, school, parentName, parentEmail, parentPhone, website,
-          packageId,
-          days: packageId === "single-day" ? [pickedDay] : packageId === "three-day" ? CAMPS.find((c) => c.id === pickedCamp)?.days.map((d) => d.id) : [],
+          packageId: training ? "" : packageId,
+          discountCode: codeInput.trim(),
+          days: training ? trainingDays : packageId === "single-day" ? [pickedDay] : packageId === "three-day" ? CAMPS.find((c) => c.id === pickedCamp)?.days.map((d) => d.id) : [],
           sessionId: getSessionId(),
           attribution: getAttribution(),
         }),
@@ -140,7 +182,7 @@ export default function WinterCampClient() {
         throw new Error(d.error || "Registration failed");
       }
       trackEvent("button_click", "/winter-camp", "winter_camp_registered");
-      setDone({ athlete: athleteName, email: parentEmail, price: d.price ?? pkg.price, pkg: d.package ?? pkg.name, days: d.days ?? [], group: d.group ?? { grades: group!.grades, time: group!.time } });
+      setDone({ athlete: athleteName, email: parentEmail, price: d.price ?? total, kind: training ? "Open Training" : "Winter Camp", pkg: d.package ?? pkg?.name ?? TRAINING_11_12.name, days: d.days ?? [], group: d.group ?? { grades: group.grades, time: group.time } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please email info@ltseliteprep.ca");
     } finally {
@@ -152,6 +194,7 @@ export default function WinterCampClient() {
 
   // Pricing-ticket and option buttons: preselect the package, then jump to the form.
   function choosePackage(id: PackageId, scroll = false) {
+    if (training) setGrade("");
     setPackageId(id);
     setError("");
     track("winter_camp_pick_" + id);
@@ -190,7 +233,7 @@ export default function WinterCampClient() {
           <div className="p-6 sm:p-7 mb-10" style={{ border: `2px solid ${INK}` }}>
             <p className="text-[11px] mb-2" style={{ ...M, color: RED }}>To confirm your spot</p>
             <p className="text-lg leading-snug">
-              E-transfer <strong>${done.price}</strong> to <strong>info@ltseliteprep.ca</strong> within 48 hours. Note: &ldquo;{done.athlete}{" — "}Winter Camp&rdquo;.
+              E-transfer <strong>{money(done.price)}</strong> to <strong>info@ltseliteprep.ca</strong> within 48 hours. Note: &ldquo;{done.athlete}{" — "}{done.kind}&rdquo;.
             </p>
           </div>
           <Link href="/" className="font-semibold underline underline-offset-4">Back to home</Link>
@@ -405,12 +448,16 @@ export default function WinterCampClient() {
             <p className="text-xs mb-3 sm:mb-5" style={{ ...M, color: RED }}>Separate from the camp</p>
             <h2 className="leading-[0.85] text-[clamp(3rem,9vw,7.5rem)] mb-4 sm:mb-6 whitespace-nowrap" style={{ ...D, fontWeight: 900 }}>{TRAINING_11_12.grades}</h2>
             <p className="text-xl sm:text-3xl font-semibold leading-tight max-w-xl">
-              Training is available for Grades 11 and 12. It is not part of the camp.
+              Open training for Grades 11 and 12. Drop in on any camp day. It is not part of the camp.
             </p>
           </div>
           <div className="lg:col-span-5">
             <p className="text-[11px] mb-1" style={{ ...M, opacity: 0.65 }}>Daily · same six days</p>
-            <p className="leading-none text-4xl sm:text-5xl mb-6 whitespace-nowrap" style={{ ...D, fontWeight: 800 }}>{TRAINING_11_12.time}</p>
+            <p className="leading-none text-4xl sm:text-5xl mb-2 whitespace-nowrap" style={{ ...D, fontWeight: 800 }}>{TRAINING_11_12.time}</p>
+            <p className="text-xl font-semibold mb-5">${TRAINING_11_12.price} a day</p>
+            <a href="#register" onClick={() => track("winter_camp_cta_training")} className="mb-6 flex sm:inline-flex items-center justify-center gap-2 px-8 py-4 font-bold text-white" style={{ background: RED }}>
+              Drop in <ArrowRight className="w-5 h-5" />
+            </a>
             <p className="text-[15px] leading-relaxed">
               {WINTER_LOCATION}, {WINTER_ADDRESS}. Questions? Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a>.
             </p>
@@ -445,10 +492,15 @@ export default function WinterCampClient() {
               <Label htmlFor="wc-grade">1 / Athlete&rsquo;s grade</Label>
               <select id="wc-grade" required value={grade} onChange={(e) => setGrade(e.target.value)} className={FIELD} style={fieldStyle}>
                 <option value="">Select grade</option>
-                {GRADES.map((g) => <option key={g} value={g}>Grade {g}</option>)}
+                <optgroup label="Camp">
+                  {GRADES.map((g) => <option key={g} value={g}>Grade {g}</option>)}
+                </optgroup>
+                <optgroup label="Open training">
+                  {TRAINING_GRADES.map((g) => <option key={g} value={g}>Grade {g}</option>)}
+                </optgroup>
               </select>
               <p className="mt-2 text-xs" style={{ opacity: 0.65 }}>
-                Camp is for Grades 4–10. In Grade 11 or 12? <a href="#training" className="underline">Training is offered separately.</a>
+                Grades 4–10 join the camp. Grades 11 and 12 drop in for <a href="#training" className="underline">open training</a>.
               </p>
               {group && (
                 <p className="mt-3 text-sm font-semibold flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -460,7 +512,13 @@ export default function WinterCampClient() {
             {/* 2 option */}
             <fieldset>
               <legend className="text-[11px] mb-3" style={{ ...M, color: "rgba(21,18,15,0.6)" }}>2 / Choose your option</legend>
-              <div className="grid sm:grid-cols-3 gap-3">
+              {training && (
+                <div className="px-4 py-4 border-2" style={{ background: INK, color: PAPER, borderColor: INK }}>
+                  <span className="block font-semibold text-sm leading-tight">{TRAINING_11_12.name}</span>
+                  <span className="block text-4xl leading-none mt-2" style={{ ...D, fontWeight: 900 }}>${TRAINING_11_12.price} <span className="text-xl">a day</span></span>
+                </div>
+              )}
+              <div className={training ? "hidden" : "grid sm:grid-cols-3 gap-3"}>
                 {PACKAGES.map((p) => {
                   const on = packageId === p.id;
                   return (
@@ -482,13 +540,52 @@ export default function WinterCampClient() {
             </fieldset>
 
             {/* 3 days */}
-            {!packageId && (
+            {!training && !packageId && (
               <div>
                 <p className="text-[11px] mb-3" style={{ ...M, color: "rgba(21,18,15,0.6)" }}>3 / Your days</p>
                 <p className="text-sm" style={{ opacity: 0.7 }}>Choose an option above and your days show up here.</p>
               </div>
             )}
-            {packageId && (
+            {training && (
+              <fieldset>
+                <legend className="text-[11px] mb-3" style={{ ...M, color: "rgba(21,18,15,0.6)" }}>3 / Choose your days (as many as you like)</legend>
+                <div className="space-y-5">
+                  {CAMPS.map((c) => (
+                    <div key={c.id}>
+                      <p className="text-xs font-semibold mb-2" style={{ opacity: 0.65 }}>{c.name}</p>
+                      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                        {c.days.map((d) => {
+                          const l = left(d.id);
+                          const full = l === 0;
+                          const on = trainingDays.includes(d.id);
+                          return (
+                            <button
+                              key={d.id}
+                              type="button"
+                              disabled={full}
+                              aria-pressed={on}
+                              onClick={() => toggleTrainingDay(d.id)}
+                              className="py-3 text-center transition-colors border-2 disabled:opacity-35 disabled:cursor-not-allowed"
+                              style={{ background: on ? INK : "transparent", color: on ? PAPER : INK, borderColor: INK }}
+                            >
+                              <span className="block text-[10px]" style={{ ...M, opacity: 0.7 }}>{d.weekday}</span>
+                              <span className="block text-4xl leading-none" style={{ ...D, fontWeight: 900 }}>{d.label.replace("Dec ", "")}</span>
+                              {l !== null && <span className="block text-[10px] mt-1" style={{ ...M, opacity: 0.75 }}>{full ? "Full" : `${l} left`}</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {fullSelected.length > 0 && (
+                  <p role="alert" className="mt-3 text-sm font-semibold" style={{ color: RED }}>
+                    Open training is full on {fullSelected.map((id) => ALL_DAYS.find((d) => d.id === id)?.label).join(", ")}. Tap that day to remove it, or email info@ltseliteprep.ca for the waitlist.
+                  </p>
+                )}
+              </fieldset>
+            )}
+            {!training && packageId && (
               <fieldset>
                 <legend className="text-[11px] mb-3" style={{ ...M, color: "rgba(21,18,15,0.6)" }}>
                   3 / {packageId === "single-day" ? "Choose your day" : packageId === "three-day" ? "Choose your session" : "Your days"}
@@ -598,6 +695,30 @@ export default function WinterCampClient() {
               </div>
             </div>
 
+            {/* discount code */}
+            <div>
+              <Label htmlFor="wc-code">Discount code (optional)</Label>
+              <div className="flex items-end gap-3">
+                <input
+                  id="wc-code"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  value={codeInput}
+                  onChange={(e) => { setCodeInput(e.target.value); setApplied(null); setCodeError(""); setError(""); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
+                  className={FIELD + " uppercase"}
+                  style={fieldStyle}
+                />
+                <button type="button" onClick={applyCode} disabled={!codeInput.trim() || checkingCode} className="shrink-0 px-6 py-3 font-bold border-2 disabled:opacity-40" style={{ borderColor: INK }}>
+                  {checkingCode ? "Checking..." : "Apply"}
+                </button>
+              </div>
+              <p role="status" className="mt-2 text-sm font-semibold" style={{ color: codeError ? RED : GREEN }}>
+                {codeError || (applied ? `${applied.code} applied: ${applied.percent}% off${basePrice ? `. ${money(basePrice)} is now ${money(total)}.` : "."}` : "")}
+              </p>
+            </div>
+
             {error && <p role="alert" className="px-4 py-3 text-sm font-semibold border-2" style={{ borderColor: RED, color: RED }}>{error}</p>}
 
             <div>
@@ -607,12 +728,12 @@ export default function WinterCampClient() {
                 className="w-full inline-flex items-center justify-center gap-3 font-bold tracking-wide py-5 text-white transition-transform hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                 style={{ background: RED }}
               >
-                {loading ? "Reserving your spot..." : pkg ? `Reserve my spot — $${pkg.price}` : "Reserve my spot"}
+                {loading ? "Reserving your spot..." : basePrice ? `Reserve my spot — ${money(total)}` : "Reserve my spot"}
                 {!loading && <ArrowRight className="w-5 h-5" />}
               </button>
               {!canSubmit && !loading && (
                 <p className="text-xs mt-3 text-center" style={{ opacity: 0.65 }}>
-                  {!group ? "Choose a grade first." : !pkg ? "Choose an option." : !daysReady ? "Choose your day or session." : ""}
+                  {!group ? "Choose a grade first." : training ? (trainingDays.length === 0 ? "Choose at least one day." : "") : !pkg ? "Choose an option." : !daysReady ? "Choose your day or session." : ""}
                 </p>
               )}
               <p className="text-sm mt-4 text-center leading-relaxed font-semibold">

@@ -1055,6 +1055,7 @@ const PACKAGE_LABELS: Record<string, string> = {
   "winter-single-day": "Winter Camp: Single Day",
   "winter-three-day": "Winter Camp: Three-Day",
   "winter-all-access": "Winter Camp: All-Access",
+  "winter-open-training": "11/12 Open Training",
 };
 
 // Friendly label per camp_id, used to split the flat registrations list into
@@ -1126,7 +1127,8 @@ function CampRegistrationRow({ r }: { r: any }) {
           )}
           {r.referred_by && (
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/40 mt-1">
-              <span className="flex items-center gap-1"><Gift className="w-3 h-3" /> Referred by: {r.referred_by}</span>
+              <span className="flex items-center gap-1"><Gift className="w-3 h-3" /> {/* Winter camp saves its discount code here as "Code XXXX" */}
+                {r.referred_by.startsWith("Code ") ? `Discount code: ${r.referred_by.slice(5)}` : `Referred by: ${r.referred_by}`}</span>
             </div>
           )}
         </div>

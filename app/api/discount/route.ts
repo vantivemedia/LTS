@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
 import { PRO_PRODUCTS, type ProProductId } from "@/lib/pro-slots";
-import { discountedPrice, findDiscount } from "@/lib/discounts";
+import { discountedPrice, findDiscount, findWinterCode } from "@/lib/discounts";
 
 // Lets the booking form preview a code's effect. The booking route re-checks the code itself.
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
+    // Winter camp: the price depends on the days picked, so only the percent comes back.
+    if (body.product === "winter-camp") {
+      const found = findWinterCode(body.code);
+      if (!found) return NextResponse.json({ valid: false, error: "That code isn't valid" });
+      return NextResponse.json({ valid: true, code: found.code, percent: found.percent });
+    }
+
     const product = PRO_PRODUCTS[String(body.product || "") as ProProductId];
     if (!product) return NextResponse.json({ valid: false, error: "Choose a session type first" }, { status: 400 });
 

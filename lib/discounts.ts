@@ -24,6 +24,18 @@ export function normalizeCode(raw: unknown): string {
   return String(raw ?? "").replace(/\s+/g, "").toUpperCase().slice(0, 40);
 }
 
+// Winter camp and Grade 11/12 open training. A separate list so these never apply to LTS PRO.
+export const WINTER_CODES: { code: string; percent: number }[] = [
+  { code: "UPREP15", percent: 15 },
+  { code: "WAVES15", percent: 15 },
+  { code: "SFU15", percent: 15 },
+];
+
+export function findWinterCode(raw: unknown) {
+  const code = normalizeCode(raw);
+  return WINTER_CODES.find((c) => c.code === code) || null;
+}
+
 export type DiscountResult =
   | { ok: true; discount: DiscountCode }
   | { ok: false; error: string };

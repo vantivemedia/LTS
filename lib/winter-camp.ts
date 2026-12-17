@@ -46,12 +46,18 @@ export const GROUPS: { id: GroupId; grades: string; min: number; max: number; ti
   { id: 2, grades: "Grades 8–10", min: 8, max: 10, time: "11:00 AM – 1:00 PM" },
 ];
 
-// Grades 11/12 are not part of the camp. Training is offered to them separately, same days.
-export const TRAINING_11_12 = { grades: "Grades 11 & 12", time: "2:00 PM – 4:00 PM" };
+// Grades 11/12 are not part of the camp. They drop in for open training on the same days, priced per day.
+// The id keys their per-day counts alongside the two camp groups.
+export const TRAINING_11_12 = { id: 3, grades: "Grades 11 & 12", min: 11, max: 12, time: "1:30 PM – 3:30 PM", price: 65, name: "Open Training Drop-In" };
+export const isTrainingGrade = (grade: number) => grade >= TRAINING_11_12.min && grade <= TRAINING_11_12.max;
 
 export function groupForGrade(grade: number) {
   return GROUPS.find((g) => grade >= g.min && grade <= g.max) || null;
 }
+
+// Prices can have cents once a discount code is applied.
+export const withPercentOff = (price: number, percent: number) => Math.round(price * (100 - percent)) / 100;
+export const money = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
 
 export type PackageId = "single-day" | "three-day" | "all-access";
 
