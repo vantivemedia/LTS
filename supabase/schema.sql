@@ -33,7 +33,7 @@ create table if not exists bookings (
                    check (program in (
                      'futures','high','college','private','trial',
                      'micro-academy','pass-5','pass-10','pass-13','pass-usage','pro',
-                     'fall-academy','phase-2'
+                     'fall-academy','phase-2','winter-sessions'
                    )),
   preferred_date date,
   preferred_time text,
@@ -58,7 +58,7 @@ alter table bookings add constraint bookings_program_check
   check (program in (
     'futures','high','college','private','trial',
     'micro-academy','pass-5','pass-10','pass-13','pass-usage','pro',
-    'fall-academy','phase-2'
+    'fall-academy','phase-2','winter-sessions'
   ));
 
 alter table bookings enable row level security;

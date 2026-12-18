@@ -21,7 +21,6 @@ const D = { fontFamily: "var(--wc-display), Impact, sans-serif", fontStretch: "6
 const M = { fontFamily: "var(--wc-mono), ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.14em" } as const;
 
 const GRADES = [4, 5, 6, 7, 8, 9, 10];
-const TRAINING_GRADES = [11, 12];
 
 // Real athlete feedback and numbers already used on the LTS homepage.
 const PROOF = [
@@ -35,7 +34,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: "What is included?", a: <>Every camp day is split half and half: basketball skill development led by Coach Paolo Labrador and guest coaches, and age-specific strength and conditioning led by Devin Thandi and guest coaches. It also includes dynamic warm-ups, competitive drills and athlete development education.</> },
   { q: "How big are the groups?", a: <>Registration is limited to {WINTER_CAPACITY} athletes per age group, per day, so athletes get small-group instruction and individualized feedback.</> },
   { q: "Where is it?", a: <>{WINTER_LOCATION}, {WINTER_ADDRESS}. <a href={WINTER_MAP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Open in Maps</a></> },
-  { q: "My athlete is in Grade 11 or 12.", a: <>Grades 11 and 12 have open training, separate from the camp, {TRAINING_11_12.time} on every camp day. It&rsquo;s ${TRAINING_11_12.price} a day: choose Grade 11 or 12 in the <a href="#register" className="font-semibold underline underline-offset-4">form</a> and pick your days.</> },
+  { q: "My athlete is in Grade 11 or 12.", a: <>Grades 11 and 12 have Winter Sessions, separate from the camp, {TRAINING_11_12.time} on every camp day. It&rsquo;s ${TRAINING_11_12.price} a session: <Link href="/winter-sessions" className="font-semibold underline underline-offset-4">book a session</Link>.</> },
   { q: "Need to change something?", a: <>Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a> or see our <Link href="/policies" className="font-semibold underline underline-offset-4">policies</Link>.</> },
 ];
 
@@ -448,16 +447,16 @@ export default function WinterCampClient() {
             <p className="text-xs mb-3 sm:mb-5" style={{ ...M, color: RED }}>Separate from the camp</p>
             <h2 className="leading-[0.85] text-[clamp(3rem,9vw,7.5rem)] mb-4 sm:mb-6 whitespace-nowrap" style={{ ...D, fontWeight: 900 }}>{TRAINING_11_12.grades}</h2>
             <p className="text-xl sm:text-3xl font-semibold leading-tight max-w-xl">
-              Open training for Grades 11 and 12. Drop in on any camp day. It is not part of the camp.
+              Winter Sessions for Grades 11 and 12. Drop in on any camp day. It is not part of the camp.
             </p>
           </div>
           <div className="lg:col-span-5">
             <p className="text-[11px] mb-1" style={{ ...M, opacity: 0.65 }}>Daily · same six days</p>
             <p className="leading-none text-4xl sm:text-5xl mb-2 whitespace-nowrap" style={{ ...D, fontWeight: 800 }}>{TRAINING_11_12.time}</p>
-            <p className="text-xl font-semibold mb-5">${TRAINING_11_12.price} a day</p>
-            <a href="#register" onClick={() => track("winter_camp_cta_training")} className="mb-6 flex sm:inline-flex items-center justify-center gap-2 px-8 py-4 font-bold text-white" style={{ background: RED }}>
-              Drop in <ArrowRight className="w-5 h-5" />
-            </a>
+            <p className="text-xl font-semibold mb-5">${TRAINING_11_12.price} a session</p>
+            <Link href="/winter-sessions" onClick={() => track("winter_camp_cta_training")} className="mb-6 flex sm:inline-flex items-center justify-center gap-2 px-8 py-4 font-bold text-white" style={{ background: RED }}>
+              Book a session <ArrowRight className="w-5 h-5" />
+            </Link>
             <p className="text-[15px] leading-relaxed">
               {WINTER_LOCATION}, {WINTER_ADDRESS}. Questions? Email <a href="mailto:info@ltseliteprep.ca" className="font-semibold underline underline-offset-4">info@ltseliteprep.ca</a>.
             </p>
@@ -492,15 +491,10 @@ export default function WinterCampClient() {
               <Label htmlFor="wc-grade">1 / Athlete&rsquo;s grade</Label>
               <select id="wc-grade" required value={grade} onChange={(e) => setGrade(e.target.value)} className={FIELD} style={fieldStyle}>
                 <option value="">Select grade</option>
-                <optgroup label="Camp">
-                  {GRADES.map((g) => <option key={g} value={g}>Grade {g}</option>)}
-                </optgroup>
-                <optgroup label="Open training">
-                  {TRAINING_GRADES.map((g) => <option key={g} value={g}>Grade {g}</option>)}
-                </optgroup>
+                {GRADES.map((g) => <option key={g} value={g}>Grade {g}</option>)}
               </select>
               <p className="mt-2 text-xs" style={{ opacity: 0.65 }}>
-                Grades 4–10 join the camp. Grades 11 and 12 drop in for <a href="#training" className="underline">open training</a>.
+                Camp is for Grades 4–10. In Grade 11 or 12? <Link href="/winter-sessions" className="underline">Book Winter Sessions instead.</Link>
               </p>
               {group && (
                 <p className="mt-3 text-sm font-semibold flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -199,7 +199,7 @@ function Dashboard() {
 const DEV_EMAIL = "tomokanakura@gmail.com";
 
 // Per-session drop-in price, by booking.program.
-const BOOKING_PRICES: Record<string, number> = { "micro-academy": 70, "pro": 85, "fall-academy": 55, "phase-2": 55 };
+const BOOKING_PRICES: Record<string, number> = { "micro-academy": 70, "pro": 85, "fall-academy": 55, "phase-2": 55, "winter-sessions": 65 };
 
 // Per-pass price, keyed "program|pass_type".
 const PASS_PRICES: Record<string, number> = {
@@ -278,6 +278,7 @@ function RevenueTab() {
             { label: "PRO", total: 0, lines: [] },
             { label: "Micro Academy", total: 0, lines: [] },
             { label: "Camp", total: 0, lines: [] },
+            { label: "Winter Sessions", total: 0, lines: [] },
           ],
         };
         byMonth.set(key, m);
@@ -285,7 +286,7 @@ function RevenueTab() {
       return m;
     }
 
-    const catIndex: Record<string, number> = { "fall-academy": 0, "phase-2": 1, "pro": 2, "academy": 3 };
+    const catIndex: Record<string, number> = { "fall-academy": 0, "phase-2": 1, "pro": 2, "academy": 3, "winter-sessions": 5 };
 
     for (const b of bookings) {
       if ((b.message || "").startsWith("PASS USAGE") || b.status === "cancelled") continue;
@@ -730,6 +731,7 @@ function ScheduleTab() {
               <option value="pro">LTS PRO</option>
               <option value="fall-academy">Fall Academy</option>
               <option value="phase-2">Phase 2</option>
+              <option value="winter-sessions">Winter Sessions (Gr 11 &amp; 12)</option>
             </select>
           </div>
           <div>
@@ -885,6 +887,7 @@ function BookingCard({
              booking.program === "pass-15" ? "Full Access Pass" :
              booking.program === "fall-academy" ? "Fall Academy" :
              booking.program === "phase-2" ? "Phase 2" :
+             booking.program === "winter-sessions" ? "Winter Sessions (Gr 11 & 12)" :
              `LTS ${booking.program}`}
           </p>
         </div>

@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { TRAINING_11_12, isTrainingGrade } from "@/lib/winter-camp";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { claimedHasPass, name, parentName, email, phone, school, grade, program, preferred_date, preferred_time } = body;
+    const { claimedHasPass: claimedPass, name, parentName, email, phone, school, grade, program, preferred_date, preferred_time } = body;
+    // Winter Sessions (Grades 11 & 12) are drop-in only: no passes, so nobody can claim one.
+    const isWinter = program === "winter-sessions";
+    const claimedHasPass = isWinter ? false : claimedPass;
 
     if (!email || !program) {
       return NextResponse.json({ error: "Email and program are required" }, { status: 400 });
@@ -15,6 +19,13 @@ export async function POST(request: Request) {
     if (!claimedHasPass && (!name || !parentName || !phone || !school || !grade)) {
       return NextResponse.json(
         { error: "Name, parent name, parent phone, school, and grade are required for drop-in bookings" },
+        { status: 400 }
+      );
+    }
+
+    if (isWinter && !isTrainingGrade(parseInt(String(grade).replace(/\D/g, ""), 10))) {
+      return NextResponse.json(
+        { error: "Winter Sessions are for Grades 11 and 12. Younger athletes can join the Winter Performance Camps." },
         { status: 400 }
       );
     }
@@ -41,13 +52,16 @@ export async function POST(request: Request) {
     const passPrograms = program === "phase-2" ? ["fall-academy", "phase-2"] : [passProgram];
     let isPassHolder = false;
 
-    const { data: passes } = await supabase
-      .from("pass_holders")
-      .select("id, program, sessions_total, sessions_used")
-      .eq("email", email.trim().toLowerCase())
-      .eq("status", "active")
-      .in("program", passPrograms)
-      .order("created_at", { ascending: true });
+    // Winter Sessions never touch a pass, even if the email holds one for another program.
+    const { data: passes } = isWinter
+      ? { data: null }
+      : await supabase
+          .from("pass_holders")
+          .select("id, program, sessions_total, sessions_used")
+          .eq("email", email.trim().toLowerCase())
+          .eq("status", "active")
+          .in("program", passPrograms)
+          .order("created_at", { ascending: true });
 
     if (passes && passes.length > 0) {
       // Find first pass with remaining sessions (carried-over Phase 1 passes sort first)
@@ -83,10 +97,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const amount = isPassHolder ? "Pre-paid (Pass)" : program === "pro" ? "$85" : program === "fall-academy" || program === "phase-2" ? "$55" : "$70";
+    const amount = isPassHolder ? "Pre-paid (Pass)" : program === "pro" ? "$85" : program === "fall-academy" || program === "phase-2" ? "$55" : isWinter ? `$${TRAINING_11_12.price}` : "$70";
 
     // ── Save booking ──────────────────────────────────────────
-    const bookingProgram = program === "pro" ? "pro" : program === "fall-academy" ? "fall-academy" : program === "phase-2" ? "phase-2" : "micro-academy";
+    const bookingProgram = program === "pro" ? "pro" : program === "fall-academy" ? "fall-academy" : program === "phase-2" ? "phase-2" : isWinter ? "winter-sessions" : "micro-academy";
     const { error: bookingError } = await supabase.from("bookings").insert({
       name: displayName,
       email,
@@ -128,7 +142,7 @@ export async function POST(request: Request) {
 
     const location = "The Hoop — 11111 Twigg Pl #1061, Richmond, BC";
 
-    const programLabel = program === "pro" ? "LTS PRO" : program === "fall-academy" ? "Fall Academy" : program === "phase-2" ? "Fall Academy Phase 2" : "Drop-In";
+    const programLabel = program === "pro" ? "LTS PRO" : program === "fall-academy" ? "Fall Academy" : program === "phase-2" ? "Fall Academy Phase 2" : isWinter ? "Winter Sessions" : "Drop-In";
 
     const userHtml = isPassHolder
       ? `
@@ -158,7 +172,7 @@ export async function POST(request: Request) {
             <p style="margin:10px 0;font-size:13px;color:#666;"><em>Include your name in the transfer notes.</em></p>
           </div>
           <p style="color:#d93025;font-weight:bold;">Payment must be received within 48 hours to hold your spot.</p>
-          <p>💡 <strong>Want to save?</strong> Purchase a session pass at <a href="https://ltseliteprep.ca/buy-pass">ltseliteprep.ca/buy-pass</a> for better per-session rates.</p>
+          ${isWinter ? "" : `<p>💡 <strong>Want to save?</strong> Purchase a session pass at <a href="https://ltseliteprep.ca/buy-pass">ltseliteprep.ca/buy-pass</a> for better per-session rates.</p>`}
           <p style="margin-top:40px;">Best regards,<br><strong>Paolo</strong><br>LTS ELITE PREP Team</p>
         </div>
       `;

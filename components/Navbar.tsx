@@ -25,15 +25,8 @@ type NavLink = {
 const NAV_LINKS: NavLink[] = [
   { href: "/programs", label: "Programs" },
   { href: "/about", label: "About" },
-  { href: "/buy-pass", label: "Buy Pass" },
   { href: "/book", label: "Book" },
-  {
-    label: "Fall Programming",
-    children: [
-      { href: "/fall-programming", label: "Phase 1" },
-      { href: "/phase-2", label: "Phase 2" },
-    ],
-  },
+  { href: "/winter-sessions", label: "Winter Sessions" },
   { href: "/pro", label: "LTS PRO" },
   { href: "/winter-camp", label: "Winter Camp" },
   { href: "/college-contact", label: "College" },

@@ -14,17 +14,17 @@ import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Users, Trophy, Calendar, Star } from "lucide-react";
-import FallPromoModal from "@/components/FallPromoModal";
+import WinterPromoModal from "@/components/WinterPromoModal";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CONTENT
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const HERO = {
-  badge: "FALL ACADEMY PHASE 2 · OCT 9 – OCT 30",
+  badge: "WINTER SESSIONS · GRADES 11 & 12 · DEC 21 – DEC 30",
   heading: ["TRAIN.", "LEARN.", "COMPETE."],
   subtext:
-    "Small groups. High intent. Flexibility. The premium basketball experience in Vancouver. Register for a pass, pay later.",
+    "Small groups. High intent. Flexibility. The premium basketball experience in Vancouver. Book a session, pay later.",
   primaryBtn: "TRAIN NOW",
   secondaryBtn: "View Schedule",
 };
@@ -48,20 +48,20 @@ const STATS = [
 
 const PROGRAMS = [
   {
-    id: "fall-academy",
-    name: "LTS Fall Academy",
-    tagline: "Phase 2 · Oct 9 – Oct 30",
+    id: "winter-sessions",
+    name: "LTS Winter Sessions",
+    tagline: "Grades 11 & 12 · Dec 21 – Dec 30",
     badge: "Now Open",
     featured: true,
-    desc: "10 training opportunities and 15 hours of development — the next chapter of Fall Academy, built around busy school, team, and family schedules.",
+    desc: "Open training for Grades 11 and 12 on every day of the winter break camps. Drop in on the days that work for you.",
     features: [
-      "Skill Development, Shooting & Finishing",
-      "Footwork & Decision-Making",
-      "Live Play & Competitive Application",
-      "$55/Session or 10-Session Pass for $449.99",
+      "Open training for Grades 11 & 12",
+      "Dec 21–23 and Dec 28–30",
+      "1:30 – 3:30 PM at The Hoop",
+      "$65 per session, drop in on any day",
     ],
-    href: "/phase-2",
-    cta: "EXPLORE FALL ACADEMY",
+    href: "/winter-sessions",
+    cta: "EXPLORE WINTER SESSIONS",
   },
   {
     id: "pro",
@@ -212,7 +212,7 @@ export default function Home() {
   useReveal();
   return (
     <>
-      <FallPromoModal />
+      <WinterPromoModal />
       <HeroSection />
       <TickerSection />
       <StatsSection />

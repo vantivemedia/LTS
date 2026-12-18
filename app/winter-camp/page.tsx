@@ -9,7 +9,7 @@ const body = Instrument_Sans({ subsets: ["latin"], variable: "--wc-body", displa
 
 const TITLE = "The Next Rep: Winter Performance Camps";
 const DESCRIPTION =
-  "Basketball skill development plus strength and conditioning every day. Two sessions: Dec 21–23 and Dec 28–30 at The Hoop Vancouver. Grades 4–10 (training for Grades 11 & 12 offered separately). 16 athletes per age group, per day.";
+  "Basketball skill development plus strength and conditioning every day. Two sessions: Dec 21–23 and Dec 28–30 at The Hoop Vancouver. Grades 4–10 (Winter Sessions for Grades 11 & 12 offered separately). 16 athletes per age group, per day.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ltseliteprep.ca"),

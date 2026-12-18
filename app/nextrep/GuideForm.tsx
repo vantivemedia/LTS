@@ -260,12 +260,12 @@ export default function GuideForm() {
                   <div className="mt-8 pt-6 border-t border-white/5">
                     <p className="text-white/40 text-sm mb-4">Ready to train with us?</p>
                     <Link
-                      href="/phase-2"
+                      href="/winter-sessions"
                       onClick={() => trackEvent("button_click", "/nextrep", "guidebook_to_phase2")}
                       className="inline-flex items-center gap-2 text-white font-black text-xs uppercase tracking-wide hover:text-white/70 transition-colors"
                     >
                       <FileText className="w-4 h-4" />
-                      See Fall Academy Phase 2
+                      See Winter Sessions
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

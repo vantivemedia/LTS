@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { formatTime } from "@/lib/time";
+import { TRAINING_11_12 } from "@/lib/winter-camp";
 import {
   ArrowLeft,
   ArrowRight,
@@ -145,14 +146,14 @@ export default function BookPage() {
   );
 }
 
-type ProgramType = "session" | "pro" | "fall-academy" | "phase-2";
+type ProgramType = "session" | "pro" | "fall-academy" | "phase-2" | "winter-sessions";
 
 function BookPageInner() {
   const searchParams = useSearchParams();
   const requestedProgram = searchParams.get("program");
   const initialProgram: ProgramType =
     requestedProgram === "pro" ? "pro"
-    : requestedProgram === "fall-academy" || requestedProgram === "phase-2" ? "phase-2"
+    : requestedProgram === "winter-sessions" || requestedProgram === "fall-academy" || requestedProgram === "phase-2" ? "winter-sessions"
     : "session";
 
   const [step, setStep] = useState<1 | 2 | 3>(initialProgram === "session" ? 1 : 2);
@@ -160,7 +161,8 @@ function BookPageInner() {
   const [classes, setClasses] = useState<any[]>([]);
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
-  const [hasPass, setHasPass] = useState<boolean | null>(null);
+  // Winter Sessions are drop-in only, so there is no pass question for them.
+  const [hasPass, setHasPass] = useState<boolean | null>(initialProgram === "winter-sessions" ? false : null);
   const [name, setName] = useState("");
   const [parentName, setParentName] = useState("");
   const [email, setEmail] = useState("");
@@ -196,6 +198,7 @@ function BookPageInner() {
       if (programType === "pro") return c.program === "pro" || c.program === "private";
       if (programType === "fall-academy") return c.program === "fall-academy";
       if (programType === "phase-2") return c.program === "phase-2";
+      if (programType === "winter-sessions") return c.program === "winter-sessions";
       return c.program === "micro-academy" || c.program === "futures" || c.program === "high";
     });
   }, [classes, programType]);
@@ -225,7 +228,7 @@ function BookPageInner() {
           phone,
           school,
           grade,
-          program: programType === "pro" ? "pro" : programType === "fall-academy" ? "fall-academy" : programType === "phase-2" ? "phase-2" : "micro-academy",
+          program: programType === "pro" ? "pro" : programType === "fall-academy" ? "fall-academy" : programType === "phase-2" ? "phase-2" : programType === "winter-sessions" ? "winter-sessions" : "micro-academy",
           preferred_date: preferredDate || null,
           preferred_time: preferredTime || null,
         }),
@@ -259,8 +262,9 @@ function BookPageInner() {
           </div>
           <h2 className="text-4xl font-black mb-4 uppercase">You're Booked</h2>
           <p className="text-white/60 mb-10 leading-relaxed">
-            Check your email — if you have an active pass, 1 session was deducted automatically.
-            Otherwise, you'll receive payment instructions for your drop-in.
+            {programType === "winter-sessions"
+              ? "Check your email for the payment instructions. Your spot is held once the e-transfer is received within 48 hours."
+              : "Check your email — if you have an active pass, 1 session was deducted automatically. Otherwise, you'll receive payment instructions for your drop-in."}
           </p>
           <Link href="/" className="bg-white text-black font-bold px-10 py-4 rounded-md">
             BACK TO HOME
@@ -286,30 +290,18 @@ function BookPageInner() {
           </div>
 
           <div className="space-y-3">
-            {/* Phase 2 — drop-in */}
+            {/* Winter Sessions — Grades 11 & 12 drop-in */}
             <button
               type="button"
-              onClick={() => { setProgramType("phase-2"); setStep(2); }}
+              onClick={() => { setProgramType("winter-sessions"); setHasPass(false); setStep(2); }}
               className="w-full text-left p-6 rounded-md border bg-white text-black border-white transition-all group flex items-center justify-between"
             >
               <div>
-                <h3 className="font-black text-xl uppercase mb-1">Fall Academy — Phase 2</h3>
-                <p className="text-sm text-black/50">$55/session · Pass holders deducted automatically (Phase 1 leftovers included)</p>
+                <h3 className="font-black text-xl uppercase mb-1">Winter Sessions — Grades 11 &amp; 12</h3>
+                <p className="text-sm text-black/50">${TRAINING_11_12.price}/session · Drop in on any day · Dec 21–23 &amp; 28–30</p>
               </div>
               <ArrowRight className="w-5 h-5 text-black/40 group-hover:text-black transition-colors" />
             </button>
-
-            {/* Buy Phase 2 Package */}
-            <Link
-              href="/buy-pass?program=phase-2"
-              className="w-full text-left p-6 rounded-md border bg-[#111] border-white/5 hover:border-white/20 transition-all group flex items-center justify-between"
-            >
-              <div>
-                <h3 className="font-black text-xl uppercase text-white mb-1">Buy Phase 2 Package</h3>
-                <p className="text-sm text-white/60">5 or 10 sessions — from $249.99</p>
-              </div>
-              <ArrowRight className="w-5 h-5 text-white/50 group-hover:text-white transition-colors" />
-            </Link>
 
             {/* LTS PRO — book a time slot */}
             <Link
@@ -338,7 +330,7 @@ function BookPageInner() {
               <ArrowLeft className="w-3 h-3" /> Back
             </button>
             <h1 className="text-4xl font-black mb-2 uppercase tracking-tighter">
-              {programType === "pro" ? "LTS PRO" : programType === "fall-academy" ? "Fall Academy" : programType === "phase-2" ? "Fall Academy — Phase 2" : "Choose Session"}
+              {programType === "pro" ? "LTS PRO" : programType === "fall-academy" ? "Fall Academy" : programType === "phase-2" ? "Fall Academy — Phase 2" : programType === "winter-sessions" ? "Winter Sessions" : "Choose Session"}
             </h1>
             <p className="text-white/60 text-sm">Select a date and session from the schedule below.</p>
           </div>
@@ -448,8 +440,8 @@ function BookPageInner() {
           )}
         </div>
 
-        {/* Pass vs. drop-in toggle */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        {/* Pass vs. drop-in toggle (not for Winter Sessions, which are drop-in only) */}
+        <div className={programType === "winter-sessions" ? "hidden" : "grid grid-cols-2 gap-3 mb-6"}>
           <button
             type="button"
             onClick={() => setHasPass(true)}
@@ -469,7 +461,7 @@ function BookPageInner() {
           >
             <p className="font-black text-sm uppercase">New / Drop-In</p>
             <p className={`text-xs mt-0.5 ${hasPass === false ? "text-black/50" : "text-white/30"}`}>
-              ${programType === "pro" ? "85" : programType === "fall-academy" || programType === "phase-2" ? "55" : "70"} per session
+              ${programType === "pro" ? "85" : programType === "fall-academy" || programType === "phase-2" ? "55" : programType === "winter-sessions" ? TRAINING_11_12.price : "70"} per session
             </p>
           </button>
         </div>
@@ -529,14 +521,27 @@ function BookPageInner() {
                   </div>
                   <div>
                     <label className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 block">Grade</label>
-                    <input
-                      required
-                      type="text"
-                      placeholder="GRADE 10"
-                      value={grade}
-                      onChange={(e) => setGrade(e.target.value)}
-                      className="w-full bg-[#111] border border-white/5 rounded-md px-6 py-5 text-white font-bold outline-none focus:border-white/20 transition-colors"
-                    />
+                    {programType === "winter-sessions" ? (
+                      <select
+                        required
+                        value={grade}
+                        onChange={(e) => setGrade(e.target.value)}
+                        className="w-full bg-[#111] border border-white/5 rounded-md px-6 py-5 text-white font-bold outline-none focus:border-white/20 transition-colors"
+                      >
+                        <option value="">SELECT GRADE</option>
+                        <option value="Grade 11">GRADE 11</option>
+                        <option value="Grade 12">GRADE 12</option>
+                      </select>
+                    ) : (
+                      <input
+                        required
+                        type="text"
+                        placeholder="GRADE 10"
+                        value={grade}
+                        onChange={(e) => setGrade(e.target.value)}
+                        className="w-full bg-[#111] border border-white/5 rounded-md px-6 py-5 text-white font-bold outline-none focus:border-white/20 transition-colors"
+                      />
+                    )}
                   </div>
                 </div>
                 <div>
