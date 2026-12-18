@@ -31,6 +31,9 @@ export const WINTER_CODES: { code: string; percent: number; sibling?: boolean }[
   { code: "WAVES15", percent: 15 },
   { code: "SFU15", percent: 15 },
   { code: "EXPLOSIVE15", percent: 15 },
+  { code: "FAMILY25", percent: 25 },
+  { code: "GREENLIGHT15", percent: 15 },
+  { code: "STPAUL25", percent: 25 },
   { code: "SIBLING50", percent: 50, sibling: true },
 ];
 
